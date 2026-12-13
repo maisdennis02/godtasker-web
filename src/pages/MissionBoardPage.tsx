@@ -61,7 +61,7 @@ export function MissionBoardPage() {
   const [celebration, setCelebration] = useState<Celebration | null>(null)
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null)
   const [locMessage, setLocMessage] = useState<string | null>(null)
-  const [highlight, setHighlight] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string | null>(null)
 
   const queryKey = ['mission-board', token]
   const { data: board, error, isLoading } = useQuery({
@@ -142,10 +142,11 @@ export function MissionBoardPage() {
     )
   }
 
+  // Tapping a pin selects its mission and brings the card into view (below
+  // the sticky map); tapping a card selects it and the map centers on its pin.
   function selectFromMap(id: string) {
-    setHighlight(id)
-    document.getElementById(`mission-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    window.setTimeout(() => setHighlight(h => (h === id ? null : h)), 1600)
+    setSelected(id)
+    document.getElementById(`mission-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   const docTitle = board ? t('boardDocTitle', { sender: board.sender_name }) : 'LalaTask'
@@ -286,8 +287,15 @@ export function MissionBoardPage() {
       </div>
 
       {pins.length > 0 && (
-        <div className="mt-6">
-          <MissionMap className="h-72 sm:h-80" pins={pins} me={me} onSelect={selectFromMap} />
+        // Sticky so the map stays in view while the list scrolls under it.
+        <div className="sticky top-0 z-10 -mx-4 mt-6 bg-slate-950/95 px-4 pt-2 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
+          <MissionMap
+            className="h-52 sm:h-72"
+            pins={pins}
+            me={me}
+            onSelect={selectFromMap}
+            selectedId={selected}
+          />
           {!me && (
             <button
               type="button"
@@ -316,11 +324,15 @@ export function MissionBoardPage() {
             <li
               id={`mission-${m.id}`}
               key={m.id}
-              className={`rounded-2xl border p-4 transition duration-300 ${
+              onClick={() => setSelected(m.id)}
+              aria-current={selected === m.id ? 'true' : undefined}
+              className={`cursor-pointer rounded-2xl border p-4 transition duration-300 ${
+                pins.length > 0 ? 'scroll-mt-72 sm:scroll-mt-[22rem]' : ''
+              } ${
                 done
                   ? 'border-emerald-500/40 bg-emerald-500/5'
                   : 'border-slate-800 bg-slate-900/70 shadow-lg shadow-slate-950/40'
-              } ${highlight === m.id ? 'ring-2 ring-amber-400' : ''}`}
+              } ${selected === m.id ? 'ring-2 ring-amber-400 shadow-amber-950/40' : ''}`}
             >
               <div className="flex items-start gap-3">
                 <span
@@ -337,7 +349,10 @@ export function MissionBoardPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-3">
                     <h2 className={`font-semibold ${done ? 'text-slate-400 line-through' : 'text-white'}`}>
-                      {m.title}
+                      {/* Keyboard path to the same selection the card click gives. */}
+                      <button type="button" onClick={() => setSelected(m.id)} className="text-left">
+                        {m.title}
+                      </button>
                     </h2>
                     {m.points > 0 && (
                       <span className="shrink-0 rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-bold text-amber-300">

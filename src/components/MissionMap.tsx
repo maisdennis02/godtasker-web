@@ -25,6 +25,8 @@ type Props = {
   me?: { lat: number; lng: number } | null
   onPick?: (lat: number, lng: number) => void
   onSelect?: (id: string) => void
+  // The selected pin is drawn bigger, on top, and the map centers on it.
+  selectedId?: string | null
   // Fly here when it changes (search result, "use where I am").
   focus?: { lat: number; lng: number; zoom?: number } | null
   className?: string
@@ -32,11 +34,11 @@ type Props = {
 
 const BRAZIL: L.LatLngExpression = [-15.8, -47.9]
 
-function pinIcon(pin: MapPin) {
+function pinIcon(pin: MapPin, selected = false) {
   const emoji = MISSION_ICONS[pin.icon] ?? MISSION_ICONS.other
   return L.divIcon({
     className: '',
-    html: `<div class="mission-pin${pin.done ? ' is-done' : ''}"><span>${pin.done ? '✓' : emoji}</span>${
+    html: `<div class="mission-pin${pin.done ? ' is-done' : ''}${selected ? ' is-selected' : ''}"><span>${pin.done ? '✓' : emoji}</span>${
       pin.n ? `<b class="mission-pin-n">${pin.n}</b>` : ''
     }</div>`,
     iconSize: [40, 48],
@@ -51,7 +53,15 @@ const meIcon = L.divIcon({
   iconAnchor: [9, 9],
 })
 
-export function MissionMap({ pins, me, onPick, onSelect, focus, className = '' }: Props) {
+export function MissionMap({
+  pins,
+  me,
+  onPick,
+  onSelect,
+  selectedId = null,
+  focus,
+  className = '',
+}: Props) {
   const el = useRef<HTMLDivElement | null>(null)
   const map = useRef<L.Map | null>(null)
   const layer = useRef<L.LayerGroup | null>(null)
@@ -90,7 +100,12 @@ export function MissionMap({ pins, me, onPick, onSelect, focus, className = '' }
     if (!m || !group) return
     group.clearLayers()
     for (const pin of pins) {
-      const marker = L.marker([pin.lat, pin.lng], { icon: pinIcon(pin), title: pin.title })
+      const selected = pin.id === selectedId
+      const marker = L.marker([pin.lat, pin.lng], {
+        icon: pinIcon(pin, selected),
+        title: pin.title,
+        zIndexOffset: selected ? 1000 : 0,
+      })
       marker.on('click', () => selectRef.current?.(pin.id))
       marker.addTo(group)
     }
@@ -105,7 +120,20 @@ export function MissionMap({ pins, me, onPick, onSelect, focus, className = '' }
       if (points.length === 1) m.setView(points[0], 16)
       else m.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 16 })
     }
-  }, [pins, me])
+  }, [pins, me, selectedId])
+
+  // Center on the selected pin (keeping a closer zoom if the user has one).
+  useEffect(() => {
+    const m = map.current
+    const pin = pins.find(p => p.id === selectedId)
+    if (!m || !pin) return
+    const zoom = Math.max(m.getZoom(), 16)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) m.setView([pin.lat, pin.lng], zoom)
+    else m.flyTo([pin.lat, pin.lng], zoom, { duration: 0.6 })
+    // Only when the selection changes, not on every refresh of the pins.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId])
 
   useEffect(() => {
     if (focus && map.current) map.current.setView([focus.lat, focus.lng], focus.zoom ?? 17)
