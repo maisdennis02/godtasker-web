@@ -114,7 +114,9 @@ const pt = {
   ctaTitle: 'No app, a missão vai mais longe',
   ctaBody:
     'Lembrete com prazo, checklist, foto de comprovação, chat e confere se a pessoa está mesmo no lugar quando marca como feita.',
-  ctaApp: 'Baixar o LalaTask',
+  ctaApp: 'Baixar no Google Play',
+  ctaWeb: 'Usar no navegador',
+  ctaIosSoon: 'No iPhone, use pelo navegador enquanto o app não chega à App Store.',
   ctaCreate: 'Criar minhas missões',
   madeWith: 'Feito com LalaTask',
 
@@ -256,7 +258,9 @@ const en: Record<MissionKey, string> = {
   ctaTitle: 'In the app, a mission goes further',
   ctaBody:
     'Reminders with a deadline, checklist, photo proof, chat — and it checks they’re really at the place when they mark it done.',
-  ctaApp: 'Get LalaTask',
+  ctaApp: 'Get it on Google Play',
+  ctaWeb: 'Use it in the browser',
+  ctaIosSoon: 'On iPhone, use it in the browser until the app reaches the App Store.',
   ctaCreate: 'Create my missions',
   madeWith: 'Made with LalaTask',
 

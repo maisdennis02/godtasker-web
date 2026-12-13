@@ -1,9 +1,17 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { LangToggle, Wordmark } from './landing-shared'
+import { BETA_LINKS } from '../lib/betaLinks'
 import type { Locale } from '../i18n/landing'
 import type { MT } from '../i18n/missions'
+
+// iPhone/iPad (iPadOS reports itself as a Mac with touch).
+function isIOS() {
+  const ua = navigator.userAgent
+  return /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+}
+const isAndroid = () => /Android/.test(navigator.userAgent)
 
 // Frame for the public mission pages: header, content, and the "the app does
 // more" call to action. Sets <title>, lang, meta description and robots while
@@ -27,6 +35,9 @@ export function MissionShell({
   showCreateCta?: boolean
   children: ReactNode
 }) {
+  const [ios] = useState(isIOS)
+  const [android] = useState(isAndroid)
+
   useEffect(() => {
     const prev = {
       lang: document.documentElement.lang,
@@ -78,12 +89,30 @@ export function MissionShell({
             <h2 className="text-lg font-semibold text-white">{t('ctaTitle')}</h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-300">{t('ctaBody')}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                to="/beta"
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-950/50 hover:bg-indigo-500"
-              >
-                {t('ctaApp')}
-              </Link>
+              {/* Android is live on Google Play; iOS is not on the App Store
+                  yet, so iPhone users get the web app. */}
+              {!ios && (
+                <a
+                  href={BETA_LINKS.install}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-950/50 hover:bg-indigo-500"
+                >
+                  {t('ctaApp')}
+                </a>
+              )}
+              {!android && (
+                <Link
+                  to="/login?mode=register"
+                  className={
+                    ios
+                      ? 'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-950/50 hover:bg-indigo-500'
+                      : 'rounded-lg border border-indigo-500/40 px-4 py-2 text-sm font-semibold text-indigo-200 hover:border-indigo-400 hover:bg-indigo-500/10'
+                  }
+                >
+                  {t('ctaWeb')}
+                </Link>
+              )}
               {showCreateCta && (
                 <Link
                   to="/missao"
@@ -93,6 +122,7 @@ export function MissionShell({
                 </Link>
               )}
             </div>
+            {ios && <p className="mt-4 text-xs text-slate-400">{t('ctaIosSoon')}</p>}
           </div>
           <p className="mt-8 text-center text-xs text-slate-500">
             {t('madeWith')} ·{' '}
