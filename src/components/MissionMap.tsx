@@ -16,6 +16,8 @@ export type MapPin = {
   icon: MissionIcon
   done?: boolean
   title?: string
+  // Position in the mission list (1-based), shown on the pin and on the card.
+  n?: number
 }
 
 type Props = {
@@ -34,7 +36,9 @@ function pinIcon(pin: MapPin) {
   const emoji = MISSION_ICONS[pin.icon] ?? MISSION_ICONS.other
   return L.divIcon({
     className: '',
-    html: `<div class="mission-pin${pin.done ? ' is-done' : ''}"><span>${pin.done ? '✓' : emoji}</span></div>`,
+    html: `<div class="mission-pin${pin.done ? ' is-done' : ''}"><span>${pin.done ? '✓' : emoji}</span>${
+      pin.n ? `<b class="mission-pin-n">${pin.n}</b>` : ''
+    }</div>`,
     iconSize: [40, 48],
     iconAnchor: [20, 46],
   })

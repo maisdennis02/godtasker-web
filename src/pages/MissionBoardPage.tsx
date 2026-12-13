@@ -116,8 +116,10 @@ export function MissionBoardPage() {
   const pins: MapPin[] = useMemo(
     () =>
       (board?.missions ?? [])
-        .filter(m => m.location_lat !== null && m.location_lng !== null)
-        .map(m => ({
+        .map((m, i) => ({ m, n: i + 1 }))
+        .filter(({ m }) => m.location_lat !== null && m.location_lng !== null)
+        .map(({ m, n }) => ({
+          n,
           id: m.id,
           lat: m.location_lat!,
           lng: m.location_lng!,
@@ -300,7 +302,7 @@ export function MissionBoardPage() {
       )}
 
       <ol className="mt-8 space-y-4">
-        {board.missions.map(m => {
+        {board.missions.map((m, index) => {
           const done = !!m.done_at
           const hasPlace = m.location_lat !== null && m.location_lng !== null
           const dist =
@@ -322,12 +324,15 @@ export function MissionBoardPage() {
             >
               <div className="flex items-start gap-3">
                 <span
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${
+                  className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${
                     done ? 'bg-emerald-500/20' : 'bg-amber-400/15'
                   }`}
                   aria-hidden
                 >
                   {done ? '✅' : MISSION_ICONS[m.icon] ?? MISSION_ICONS.other}
+                  <b className="absolute -top-1.5 -left-1.5 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-slate-900 bg-slate-100 px-1 text-[11px] leading-none font-extrabold text-slate-900">
+                    {index + 1}
+                  </b>
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-3">

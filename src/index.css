@@ -222,6 +222,23 @@ html {
   font-size: 18px;
   line-height: 1;
 }
+.mission-pin-n {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  transform: rotate(45deg);
+  display: flex;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #0f172a;
+  border: 2px solid #fff;
+  color: #fff;
+  font: 800 11px/1 ui-sans-serif, system-ui, sans-serif;
+}
 .mission-pin.is-done {
   background: #10b981;
 }
