@@ -202,3 +202,53 @@ html {
 .rdp-chevron {
   fill: #94a3b8; /* slate-400 */
 }
+
+/* ─── Missions by link: map pins ─────────────────────────────────────────── */
+.mission-pin {
+  position: relative;
+  display: flex;
+  height: 40px;
+  width: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px 9999px 9999px 2px;
+  transform: rotate(-45deg);
+  background: #f59e0b;
+  border: 3px solid #fff;
+  box-shadow: 0 6px 14px rgb(15 23 42 / 0.45);
+}
+.mission-pin span {
+  transform: rotate(45deg);
+  font-size: 18px;
+  line-height: 1;
+}
+.mission-pin.is-done {
+  background: #10b981;
+}
+.mission-pin.is-done span {
+  color: #fff;
+  font-weight: 800;
+}
+.mission-me {
+  height: 18px;
+  width: 18px;
+  border-radius: 9999px;
+  background: #3b82f6;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgb(59 130 246 / 0.25);
+}
+.mission-map .leaflet-control-attribution {
+  font-size: 10px;
+}
+
+@keyframes mission-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.mission-pop {
+  animation: mission-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission-pop { animation: none; }
+}

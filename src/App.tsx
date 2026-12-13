@@ -20,6 +20,12 @@ const Profile = lazy(() => import('./pages/Profile').then(m => ({ default: m.Pro
 const ApiConsole = lazy(() =>
   import('./pages/ApiConsole').then(m => ({ default: m.ApiConsole }))
 )
+const MissionCreate = lazy(() =>
+  import('./pages/MissionCreate').then(m => ({ default: m.MissionCreate }))
+)
+const MissionBoardPage = lazy(() =>
+  import('./pages/MissionBoardPage').then(m => ({ default: m.MissionBoardPage }))
+)
 const Beta = lazy(() => import('./pages/Beta').then(m => ({ default: m.Beta })))
 const Privacy = lazy(() => import('./pages/Privacy').then(m => ({ default: m.Privacy })))
 const Terms = lazy(() => import('./pages/Terms').then(m => ({ default: m.Terms })))
@@ -54,6 +60,10 @@ export default function App() {
         <Route path="/delete-account" element={<DeleteAccount />} />
         {/* Public closed-testing steps — the link-in-bio target while the Android beta runs. */}
         <Route path="/beta" element={<Beta />} />
+        {/* Public missions by link: create at /missao, open/tick at /m/:token. No account. */}
+        <Route path="/missao" element={<MissionCreate />} />
+        <Route path="/missions" element={<Navigate to="/missao" replace />} />
+        <Route path="/m/:token" element={<MissionBoardPage />} />
         {/* Public landing at / for visitors; logged-in users get the Dashboard. */}
         {!user && <Route path="/" element={<Landing />} />}
         <Route
