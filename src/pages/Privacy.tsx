@@ -14,7 +14,7 @@ import type { Locale } from '../i18n/landing'
 // operate as a registered entity. This is a plain-language template, not legal
 // advice — have it reviewed if you handle EU/BR users at scale.
 const CONTACT_EMAIL = 'support@lalatask.com'
-const LAST_UPDATED = '2026-10-10'
+const LAST_UPDATED = '2026-12-11'
 
 type Section = { h: string; p: string[] }
 type Copy = {
@@ -40,6 +40,8 @@ const CONTENT: Record<Locale, Copy> = {
           'Account: your name, email address, and password (stored only as a salted hash — we never see or store your plain password).',
           'Profile (optional): first and last name, bio, birth date, gender, occupation, Instagram/LinkedIn handles, and a profile photo.',
           'Content you create: tasks (titles, descriptions, subtask checklists, due dates, points/price), service offerings, real-time chat messages and voice messages you record in chat, and any photos you upload — including profile pictures and task-confirmation photos. The app only uses your microphone while you are recording a voice message or dictating. Dictation (the microphone inside a text field) turns your speech into text using your device’s speech recognition service (on Android, usually Google’s); LalaTask never receives or stores that audio — only the text you choose to save.',
+          'Task place (optional): when you create a task you can attach a place — a point on the map and a name for it. The place is saved with the task and shown to you and to the person the task is sent to.',
+          'Fill in with AI (optional): if you use "Fill in with AI" when creating a task, the text you type or dictate there, the current date and time, and the names, user names and email addresses of you and the people you follow (so it can tell who the task is for) are sent to our AI provider to fill in the form. Nothing is sent unless you tap the button, and the task is only created when you send it yourself.',
         ],
       },
       {
@@ -47,6 +49,7 @@ const CONTENT: Record<Locale, Copy> = {
         p: [
           'Social graph: who you follow, and the users you block or report.',
           'Device push token: if you enable notifications, we store a Firebase Cloud Messaging token so we can send you task and chat alerts. You can turn notifications off at any time in your device settings.',
+          'Device location (optional): the app asks for your precise location only while it is open, never in the background, and only if you allow it. It is used to place the pin when you tap "Use my location", to show how far you are from a task’s place (calculated on your device), and — when a task requires being at the place — to check your position at the moment you complete it. For that check your position is sent to our server, compared with the task’s place, and discarded; we do not store it or keep a location history.',
           'Technical logs: standard server logs (e.g. IP address, timestamps, error diagnostics) needed to operate and secure the service.',
         ],
       },
@@ -56,6 +59,8 @@ const CONTENT: Record<Locale, Copy> = {
           'To provide the core service: delivering tasks to the people you send them to, showing conversations, and rendering profiles and offerings.',
           'To send notifications you have enabled about tasks and messages.',
           'To keep the service safe — enforcing blocks, handling reports, and preventing abuse.',
+          'To fill in a task form from your description when you use "Fill in with AI".',
+          'To show where a task happens and, when the sender requires it, to confirm you are there when you complete it.',
           'We do not sell your personal information, and we do not use it for third-party advertising.',
         ],
       },
@@ -69,7 +74,7 @@ const CONTENT: Record<Locale, Copy> = {
       {
         h: '5. Service providers',
         p: [
-          'We rely on a few processors to run the service, and share only what each needs: Amazon Web Services (S3) stores uploaded images; Google Firebase Cloud Messaging delivers push notifications; Neon and Render host our database and servers. These providers process data on our behalf under their own security and privacy terms.',
+          'We rely on a few processors to run the service, and share only what each needs: Amazon Web Services (S3) stores uploaded images; Google Firebase Cloud Messaging delivers push notifications; Neon and Render host our database and servers; Anthropic (Claude API) processes the text you send through "Fill in with AI" to fill in the task form and, under its commercial terms, does not use it to train its models. Maps are drawn by Google Maps on Android and Apple Maps on iOS, and suggested place names come from your device’s location services; to do this your device sends the map area or point being viewed directly to Google or Apple. "Open in Maps" hands the task’s place to the maps app on your device. These providers process data on our behalf under their own security and privacy terms.',
         ],
       },
       {
@@ -126,6 +131,8 @@ const CONTENT: Record<Locale, Copy> = {
           'Conta: seu nome, e-mail e senha (armazenada apenas como hash com salt — nunca vemos nem guardamos sua senha em texto).',
           'Perfil (opcional): nome e sobrenome, bio, data de nascimento, gênero, profissão, perfis do Instagram/LinkedIn e uma foto de perfil.',
           'Conteúdo que você cria: tarefas (títulos, descrições, listas de subtarefas, prazos, pontos/preço), ofertas de serviços, mensagens de chat em tempo real e mensagens de voz que você gravar no chat, e quaisquer fotos que você enviar — incluindo fotos de perfil e fotos de confirmação de tarefas. O app só usa o microfone enquanto você grava uma mensagem de voz ou dita um texto. O ditado (o microfone dentro de um campo de texto) transforma sua fala em texto usando o serviço de reconhecimento de voz do seu aparelho (no Android, normalmente o do Google); a LalaTask nunca recebe nem armazena esse áudio — apenas o texto que você decidir salvar.',
+          'Local da tarefa (opcional): ao criar uma tarefa, você pode anexar um local — um ponto no mapa e um nome para ele. O local é salvo com a tarefa e mostrado a você e à pessoa para quem a tarefa é enviada.',
+          'Preencher com IA (opcional): se você usar "Preencher com IA" ao criar uma tarefa, o texto que você digitar ou ditar ali, a data e hora atuais e os nomes, nomes de usuário e e-mails seus e das pessoas que você segue (para identificar para quem é a tarefa) são enviados ao nosso provedor de IA para preencher o formulário. Nada é enviado se você não tocar no botão, e a tarefa só é criada quando você mesmo a envia.',
         ],
       },
       {
@@ -133,6 +140,7 @@ const CONTENT: Record<Locale, Copy> = {
         p: [
           'Rede social: quem você segue e os usuários que você bloqueia ou denuncia.',
           'Token de notificação do dispositivo: se você ativar as notificações, guardamos um token do Firebase Cloud Messaging para enviar avisos de tarefas e mensagens. Você pode desativar as notificações a qualquer momento nas configurações do dispositivo.',
+          'Localização do dispositivo (opcional): o app pede sua localização precisa apenas enquanto está aberto, nunca em segundo plano, e somente se você permitir. Ela é usada para posicionar o pino quando você toca em "Usar minha localização", para mostrar a que distância você está do local de uma tarefa (calculado no seu aparelho) e — quando a tarefa exige estar no local — para conferir sua posição no momento em que você a conclui. Nessa conferência sua posição é enviada ao nosso servidor, comparada com o local da tarefa e descartada; não a armazenamos nem mantemos histórico de localização.',
           'Registros técnicos: logs de servidor padrão (por exemplo, endereço IP, data/hora, diagnósticos de erro) necessários para operar e proteger o serviço.',
         ],
       },
@@ -142,6 +150,8 @@ const CONTENT: Record<Locale, Copy> = {
           'Para fornecer o serviço: entregar tarefas às pessoas para quem você as envia, exibir conversas e mostrar perfis e ofertas.',
           'Para enviar as notificações que você ativou sobre tarefas e mensagens.',
           'Para manter o serviço seguro — aplicar bloqueios, tratar denúncias e prevenir abusos.',
+          'Para preencher o formulário de uma tarefa a partir da sua descrição, quando você usa "Preencher com IA".',
+          'Para mostrar onde uma tarefa acontece e, quando quem a enviou exigir, confirmar que você está no local ao concluí-la.',
           'Não vendemos suas informações pessoais e não as usamos para publicidade de terceiros.',
         ],
       },
@@ -155,7 +165,7 @@ const CONTENT: Record<Locale, Copy> = {
       {
         h: '5. Prestadores de serviço',
         p: [
-          'Usamos alguns processadores para operar o serviço e compartilhamos apenas o necessário com cada um: a Amazon Web Services (S3) armazena as imagens enviadas; o Google Firebase Cloud Messaging entrega as notificações; a Neon e a Render hospedam nosso banco de dados e servidores. Esses provedores tratam os dados em nosso nome, sob seus próprios termos de segurança e privacidade.',
+          'Usamos alguns processadores para operar o serviço e compartilhamos apenas o necessário com cada um: a Amazon Web Services (S3) armazena as imagens enviadas; o Google Firebase Cloud Messaging entrega as notificações; a Neon e a Render hospedam nosso banco de dados e servidores; a Anthropic (API do Claude) processa o texto que você envia pelo "Preencher com IA" para preencher o formulário da tarefa e, pelos seus termos comerciais, não o usa para treinar seus modelos. Os mapas são desenhados pelo Google Maps no Android e pelo Apple Maps no iOS, e os nomes de local sugeridos vêm dos serviços de localização do seu aparelho; para isso, o aparelho envia a área ou o ponto do mapa em exibição diretamente ao Google ou à Apple. "Abrir no Maps" entrega o local da tarefa ao app de mapas do seu aparelho. Esses provedores tratam os dados em nosso nome, sob seus próprios termos de segurança e privacidade.',
         ],
       },
       {
