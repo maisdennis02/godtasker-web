@@ -71,6 +71,23 @@ export type BoardInput = {
   missions: MissionInput[]
 }
 
+// What POST /missions/draft answers: missions read from one message. `place`
+// is the place as the user said it; the form offers it as a map search.
+export type MissionDraft = {
+  title: string
+  note: string | null
+  icon: MissionIcon
+  points: number
+  place: string | null
+}
+
+export type MissionDraftResponse = {
+  sender_name: string | null
+  recipient_name: string | null
+  missions: MissionDraft[]
+  notes: string[]
+}
+
 export class MissionApiError extends Error {
   status: number
   constructor(status: number, message: string) {
@@ -100,6 +117,8 @@ async function call<T>(
 export const missionsApi = {
   create: (input: BoardInput) =>
     call<{ owner_token: string; board: Board }>('/missions', { method: 'POST', body: input }),
+  draft: (text: string) =>
+    call<MissionDraftResponse>('/missions/draft', { method: 'POST', body: { text } }),
   get: (token: string, ownerToken?: string | null) =>
     call<Board>(`/missions/${encodeURIComponent(token)}`, { ownerToken }),
   update: (token: string, ownerToken: string, input: BoardInput) =>

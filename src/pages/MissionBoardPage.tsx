@@ -396,7 +396,7 @@ export function MissionBoardPage() {
                           onChange={e => setNote(e.target.value)}
                           maxLength={200}
                           placeholder={t('doneNotePlaceholder')}
-                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+                          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-base text-white sm:text-sm placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
                         />
                       </label>
                       <div className="mt-2 flex justify-end gap-2">

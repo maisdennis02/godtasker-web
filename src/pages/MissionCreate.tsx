@@ -93,6 +93,7 @@ export function MissionCreate() {
               t={t}
               locale={locale}
               showIdeas
+              showAiFill
               submitLabel={t('createButton')}
               pendingLabel={t('creating')}
               onSubmit={async input => {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MissionMap } from './MissionMap'
 import { searchPlaces } from '../lib/missions'
 import type { MissionIcon, PlaceResult } from '../lib/missions'
@@ -11,6 +11,7 @@ export type Place = { lat: number; lng: number; label: string }
 // down, tapping the map still works.
 export function MissionPlacePicker({
   initial,
+  initialQuery = '',
   icon,
   t,
   locale,
@@ -18,6 +19,8 @@ export function MissionPlacePicker({
   onCancel,
 }: {
   initial: Place | null
+  // A place the user said (fill with AI): searched as soon as the panel opens.
+  initialQuery?: string
   icon: MissionIcon
   t: MT
   locale: string
@@ -28,7 +31,7 @@ export function MissionPlacePicker({
     initial ? { lat: initial.lat, lng: initial.lng } : null
   )
   const [label, setLabel] = useState(initial?.label ?? '')
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initial ? '' : initialQuery)
   const [results, setResults] = useState<PlaceResult[] | null>(null)
   const [searching, setSearching] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
@@ -55,11 +58,21 @@ export function MissionPlacePicker({
     }
   }
 
+  const searchedInitial = useRef(false)
+  useEffect(() => {
+    if (searchedInitial.current || initial || initialQuery.trim().length < 3) return
+    searchedInitial.current = true
+    void onSearch()
+    // Once, on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   function choose(r: PlaceResult) {
     setPin({ lat: r.lat, lng: r.lng })
     setFocus({ lat: r.lat, lng: r.lng, zoom: 17 })
     if (!label.trim()) setLabel(r.name.slice(0, 200))
     setResults(null)
+    setMessage(null)
   }
 
   function useMine() {
@@ -93,7 +106,7 @@ export function MissionPlacePicker({
           }}
           enterKeyHint="search"
           placeholder={t('placeSearchPlaceholder')}
-          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+          className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-base text-white sm:text-sm placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
         />
         <button
           type="button"
@@ -126,7 +139,10 @@ export function MissionPlacePicker({
       <MissionMap
         className="mt-3 h-64"
         pins={pin ? [{ id: 'pick', ...pin, icon }] : []}
-        onPick={(lat, lng) => setPin({ lat, lng })}
+        onPick={(lat, lng) => {
+          setPin({ lat, lng })
+          setMessage(null)
+        }}
         focus={focus}
       />
       <button
@@ -144,7 +160,7 @@ export function MissionPlacePicker({
           onChange={e => setLabel(e.target.value)}
           maxLength={200}
           placeholder={t('placeLabelPlaceholder')}
-          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
+          className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-base text-white sm:text-sm placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none"
         />
       </label>
 

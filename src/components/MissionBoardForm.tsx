@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { MicButton } from './MicButton'
+import { MissionAiFill } from './MissionAiFill'
 import { MissionPlacePicker } from './MissionPlacePicker'
+import { appendText } from '../lib/dictation'
 import { MAX_MISSIONS, MISSION_ICONS, POINT_CHOICES } from '../lib/missions'
-import type { BoardInput, MissionIcon, MissionInput } from '../lib/missions'
+import type { BoardInput, MissionDraftResponse, MissionIcon, MissionInput } from '../lib/missions'
 import type { MT } from '../i18n/missions'
 
-type Draft = MissionInput & { key: string }
+// placeHint: a place the user said to the AI, not yet pinned on the map.
+type Draft = MissionInput & { key: string; placeHint?: string | null }
 
 let keySeq = 0
 const nextKey = () => `m${++keySeq}`
@@ -24,7 +28,7 @@ function blankMission(): Draft {
 }
 
 const field =
-  'w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none'
+  'w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-base text-white sm:text-sm placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none'
 
 // The create/edit form for a board. `initial` (edit) keeps mission ids so the
 // server preserves their done state.
@@ -37,6 +41,7 @@ export function MissionBoardForm({
   onSubmit,
   onCancel,
   showIdeas = false,
+  showAiFill = false,
 }: {
   t: MT
   locale: string
@@ -46,6 +51,7 @@ export function MissionBoardForm({
   onSubmit: (input: BoardInput) => Promise<void>
   onCancel?: () => void
   showIdeas?: boolean
+  showAiFill?: boolean
 }) {
   const [sender, setSender] = useState(initial?.sender_name ?? '')
   const [recipient, setRecipient] = useState(initial?.recipient_name ?? '')
@@ -76,6 +82,27 @@ export function MissionBoardForm({
       }
       if (ms.length >= MAX_MISSIONS) return ms
       return [...ms, { ...blankMission(), title: idea.title, icon: idea.icon }]
+    })
+  }
+
+  // Missions read by the AI replace the blank ones and go after those the
+  // user already wrote; names are filled only when still empty.
+  function applyDraft(draft: MissionDraftResponse) {
+    if (draft.sender_name) setSender(s => s.trim() || draft.sender_name!)
+    if (draft.recipient_name) setRecipient(r => r.trim() || draft.recipient_name!)
+    setMissions(ms => {
+      const kept = ms.filter(m => m.title.trim())
+      const room = Math.max(0, MAX_MISSIONS - kept.length)
+      const added = draft.missions.slice(0, room).map(d => ({
+        ...blankMission(),
+        title: d.title,
+        note: d.note ?? '',
+        icon: d.icon in MISSION_ICONS ? d.icon : ('other' as MissionIcon),
+        points: d.points,
+        placeHint: d.place,
+      }))
+      const next = [...kept, ...added]
+      return next.length ? next : [blankMission()]
     })
   }
 
@@ -120,6 +147,8 @@ export function MissionBoardForm({
       }}
       className="space-y-6"
     >
+      {showAiFill && <MissionAiFill t={t} locale={locale} onDraft={applyDraft} />}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium text-slate-300">
           {t('yourName')}
@@ -168,27 +197,53 @@ export function MissionBoardForm({
                 )}
               </div>
 
-              <label className="mt-3 block text-xs font-medium text-slate-400">
-                {t('missionTitle')}
-                <input
-                  value={m.title}
-                  onChange={e => patch(m.key, { title: e.target.value })}
-                  maxLength={80}
-                  placeholder={t('missionTitlePlaceholder')}
-                  className={`mt-1 ${field}`}
-                />
-              </label>
-              <label className="mt-3 block text-xs font-medium text-slate-400">
-                {t('missionNote')}
-                <textarea
-                  value={m.note}
-                  onChange={e => patch(m.key, { note: e.target.value })}
-                  maxLength={300}
-                  rows={2}
-                  placeholder={t('missionNotePlaceholder')}
-                  className={`mt-1 resize-y ${field}`}
-                />
-              </label>
+              {/* A div, not a label: on iPhone a tap on the mic inside a label
+                  focuses the field, the keyboard opens and cuts dictation. */}
+              <div className="mt-3 text-xs font-medium text-slate-400">
+                <label htmlFor={`mission-title-${m.key}`}>{t('missionTitle')}</label>
+                <div className="mt-1 flex flex-wrap items-center gap-2">
+                  <input
+                    id={`mission-title-${m.key}`}
+                    value={m.title}
+                    onChange={e => patch(m.key, { title: e.target.value })}
+                    maxLength={80}
+                    placeholder={t('missionTitlePlaceholder')}
+                    className={`min-w-0 flex-1 ${field}`}
+                  />
+                  <MicButton
+                    t={t}
+                    locale={locale}
+                    onText={s =>
+                      setMissions(ms =>
+                        ms.map(x => (x.key === m.key ? { ...x, title: appendText(x.title, s, 80) } : x))
+                      )
+                    }
+                  />
+                </div>
+              </div>
+              <div className="mt-3 text-xs font-medium text-slate-400">
+                <label htmlFor={`mission-note-${m.key}`}>{t('missionNote')}</label>
+                <div className="mt-1 flex flex-wrap items-start gap-2">
+                  <textarea
+                    id={`mission-note-${m.key}`}
+                    value={m.note}
+                    onChange={e => patch(m.key, { note: e.target.value })}
+                    maxLength={300}
+                    rows={2}
+                    placeholder={t('missionNotePlaceholder')}
+                    className={`min-w-0 flex-1 resize-y ${field}`}
+                  />
+                  <MicButton
+                    t={t}
+                    locale={locale}
+                    onText={s =>
+                      setMissions(ms =>
+                        ms.map(x => (x.key === m.key ? { ...x, note: appendText(x.note, s, 300) } : x))
+                      )
+                    }
+                  />
+                </div>
+              </div>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-medium text-slate-400">
@@ -234,6 +289,7 @@ export function MissionBoardForm({
                       ? { lat: m.location_lat!, lng: m.location_lng!, label: m.location_label ?? '' }
                       : null
                   }
+                  initialQuery={m.placeHint ?? ''}
                   icon={m.icon}
                   t={t}
                   locale={locale}
@@ -243,12 +299,16 @@ export function MissionBoardForm({
                       location_lat: place.lat,
                       location_lng: place.lng,
                       location_label: place.label || null,
+                      placeHint: null,
                     })
                     setPicking(null)
                   }}
                 />
               ) : (
                 <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+                  {!hasPlace && m.placeHint && (
+                    <span className="text-amber-200">📍 {t('aiPlaceFound', { place: m.placeHint })}</span>
+                  )}
                   {hasPlace && (
                     <span className="text-slate-300">
                       📍 {m.location_label || `${m.location_lat!.toFixed(4)}, ${m.location_lng!.toFixed(4)}`}
@@ -259,7 +319,11 @@ export function MissionBoardForm({
                     onClick={() => setPicking(m.key)}
                     className="font-medium text-indigo-300 hover:text-indigo-200"
                   >
-                    {hasPlace ? t('changePlace') : `🗺️ ${t('addPlace')}`}
+                    {hasPlace
+                      ? t('changePlace')
+                      : m.placeHint
+                        ? `🗺️ ${t('aiPlaceSearch')}`
+                        : `🗺️ ${t('addPlace')}`}
                   </button>
                   {hasPlace && (
                     <button
