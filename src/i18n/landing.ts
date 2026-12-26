@@ -217,7 +217,7 @@ export type MessageKey = keyof typeof en
 
 const messages: Record<Locale, Record<MessageKey, string>> = { en, pt }
 
-const LOCALE_KEY = 'godtasker.locale'
+export const LOCALE_KEY = 'godtasker.locale'
 
 export function detectLocale(): Locale {
   const stored = localStorage.getItem(LOCALE_KEY)
