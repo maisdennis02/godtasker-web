@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { LangToggle, Wordmark } from './landing-shared'
-import { BETA_LINKS } from '../lib/betaLinks'
+import { APP_LINKS } from '../lib/appLinks'
 import type { Locale } from '../i18n/landing'
 import type { MT } from '../i18n/missions'
 
@@ -93,7 +93,7 @@ export function MissionShell({
                   yet, so iPhone users get the web app. */}
               {!ios && (
                 <a
-                  href={BETA_LINKS.install}
+                  href={APP_LINKS.install}
                   target="_blank"
                   rel="noreferrer"
                   className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-950/50 hover:bg-indigo-500"

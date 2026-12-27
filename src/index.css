@@ -20,7 +20,7 @@ body {
 
 /* ── Landing page animations ────────────────────────────────────────────── */
 
-/* Anchor links (#how, #beta…) glide instead of jumping. */
+/* Anchor links (#how, #app…) glide instead of jumping. */
 html {
   scroll-behavior: smooth;
 }

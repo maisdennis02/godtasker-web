@@ -1,7 +1,10 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
+import { useAppLocale } from '../i18n/app'
+import type { AppKey } from '../i18n/app'
 import { Button, DetailRow, Field, Input, Textarea } from '../components/ui'
 import { Modal } from '../components/Modal'
 import { DateTimePicker } from '../components/DateTimePicker'
@@ -33,9 +36,10 @@ function SubtaskList({
   onToggle?: (index: number) => void
   busy?: boolean
 }) {
+  const { t } = useAppLocale()
   return (
     <div className="mt-2 space-y-1 border-t border-slate-800 pt-2">
-      <p className="text-xs font-medium text-slate-400">Subtasks</p>
+      <p className="text-xs font-medium text-slate-400">{t('tSubtasks')}</p>
       {list.map((s, i) => (
         <label
           key={s.id ?? i}
@@ -51,7 +55,7 @@ function SubtaskList({
             className="h-3.5 w-3.5 shrink-0 rounded border-slate-600 accent-emerald-500 disabled:opacity-60"
           />
           <span className={s.complete ? 'text-slate-500 line-through' : 'text-slate-300'}>
-            {s.description || `Item ${i + 1}`}
+            {s.description || `${t('tItem')} ${i + 1}`}
           </span>
         </label>
       ))}
@@ -68,68 +72,69 @@ function peerLabel(u?: User, email?: string): string {
 }
 
 // Urgency chip derived from the due date — only for still-open tasks.
-function dueState(task: Task): { label: string; cls: string } | null {
+function dueState(task: Task): { label: AppKey; cls: string } | null {
   if (task.end_date || task.canceled_at || !task.due_date) return null
   const due = new Date(task.due_date)
   if (Number.isNaN(due.getTime())) return null
   const ms = due.getTime() - Date.now()
   const day = 86_400_000
-  if (ms < 0) return { label: 'Overdue', cls: 'bg-rose-500/15 text-rose-300' }
-  if (ms < day) return { label: 'Due today', cls: 'bg-amber-500/15 text-amber-300' }
+  if (ms < 0) return { label: 'tOverdue', cls: 'bg-rose-500/15 text-rose-300' }
+  if (ms < day) return { label: 'tDueToday', cls: 'bg-amber-500/15 text-amber-300' }
   if (ms < 2 * day)
-    return { label: 'Due tomorrow', cls: 'bg-slate-700 text-slate-300' }
+    return { label: 'tDueTomorrow', cls: 'bg-slate-700 text-slate-300' }
   return null
 }
 
 // The full set of task fields, shown when a row is expanded.
 function TaskDetails({ task }: { task: Task }) {
+  const { t } = useAppLocale()
   const requester = peerLabel(task.requester, task.requester_email)
   const assignee = peerLabel(task.assignee, task.assignee_email)
-  const status = task.canceled_at
-    ? 'Canceled'
+  const status: AppKey = task.canceled_at
+    ? 'tCanceled'
     : task.end_date
-    ? 'Completed'
+    ? 'tCompleted'
     : task.initiated_at
-    ? 'In progress'
-    : 'Pending'
+    ? 'inProgress'
+    : 'tPending'
 
   return (
     <div className="mt-2 grid grid-cols-1 gap-x-6 gap-y-1 border-t border-slate-800 pt-2 sm:grid-cols-2">
-      <DetailRow label="Status" value={status} />
+      <DetailRow label={t('tStatus')} value={t(status)} />
       <DetailRow
-        label="Requester"
+        label={t('tRequester')}
         value={`${requester}${task.requester_email ? ` · ${task.requester_email}` : ''}`}
       />
       <DetailRow
-        label="Assignee"
+        label={t('tAssignee')}
         value={`${assignee}${task.assignee_email ? ` · ${task.assignee_email}` : ''}`}
       />
       <DetailRow
-        label="Start"
+        label={t('tStart')}
         value={task.start_date ? formatDate(task.start_date) : null}
       />
       <DetailRow
-        label="Due"
+        label={t('tDue')}
         value={task.due_date ? formatDate(task.due_date) : null}
       />
       <DetailRow
-        label="Started"
+        label={t('tStarted')}
         value={task.initiated_at ? formatDate(task.initiated_at) : null}
       />
       <DetailRow
-        label="Completed"
+        label={t('tCompleted')}
         value={task.end_date ? formatDate(task.end_date) : null}
       />
       <DetailRow
-        label="Canceled"
+        label={t('tCanceled')}
         value={task.canceled_at ? formatDate(task.canceled_at) : null}
       />
       <DetailRow
-        label="Points"
+        label={t('tPoints')}
         value={task.points != null ? String(task.points) : null}
       />
       <DetailRow
-        label="Price"
+        label={t('tPrice')}
         value={task.price != null ? `$${task.price}` : null}
       />
     </div>
@@ -148,6 +153,7 @@ function TaskCard({
   subtaskBusy,
   deleting,
   doneError,
+  defaultOpen = false,
 }: {
   task: Task
   tab: Tab
@@ -160,6 +166,7 @@ function TaskCard({
   subtaskBusy?: boolean
   deleting?: boolean
   doneError?: string | null
+  defaultOpen?: boolean
 }) {
   // On the "sent" tab the relevant peer is the assignee; on "received", the requester.
   const peer =
@@ -173,7 +180,8 @@ function TaskCard({
   const stats = subtaskStats(task.sub_task_list)
   // The assignee ticks off subtasks on an open received task; the requester only watches.
   const editable = tab === 'received' && !task.end_date && !task.canceled_at
-  const [expanded, setExpanded] = useState(false)
+  const { t } = useAppLocale()
+  const [expanded, setExpanded] = useState(defaultOpen)
 
   return (
     <div>
@@ -195,12 +203,12 @@ function TaskCard({
         </span>
         {inProgress && (
           <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[11px] font-medium text-indigo-300">
-            In progress
+            {t('inProgress')}
           </span>
         )}
         {due && (
           <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${due.cls}`}>
-            {due.label}
+            {t(due.label)}
           </span>
         )}
         <span className="text-xs text-slate-500">
@@ -253,26 +261,35 @@ function TaskCard({
                     onClick={onStart}
                     disabled={!!pending}
                   >
-                    {pending === 'start' ? 'Starting…' : 'Start'}
+                    {t(pending === 'start' ? 'tStarting' : 'tStartBtn')}
                   </Button>
                 )}
                 <Button
                   className="min-w-24 bg-emerald-600 hover:bg-emerald-500"
                   onClick={onDone}
-                  disabled={!!pending || !stats.allDone}
+                  disabled={
+                    !!pending ||
+                    !stats.allDone ||
+                    !!task.confirm_photo ||
+                    !!task.location_required
+                  }
                   title={
                     stats.allDone
                       ? undefined
-                      : 'Complete all subtasks to finish this task'
+                      : t('tGate')
                   }
                 >
-                  {pending === 'done' ? 'Finishing…' : 'Done'}
+                  {t(pending === 'done' ? 'tFinishing' : 'tDone')}
                 </Button>
               </div>
+              {(task.confirm_photo || task.location_required) && (
+                <p className="mt-2 text-xs text-amber-200">
+                  {t(task.confirm_photo ? 'tNeedsPhoto' : 'tNeedsPlace')}
+                </p>
+              )}
               {!stats.allDone && (
                 <p className="mt-1.5 text-[11px] text-slate-500">
-                  {stats.done}/{stats.total} subtasks done — finish them all to
-                  complete this task.
+                  {stats.done}/{stats.total} · {t('tGate')}
                 </p>
               )}
               {doneError && (
@@ -289,7 +306,7 @@ function TaskCard({
                   className="inline-flex min-w-24 items-center justify-center rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1 text-sm font-medium text-slate-200 transition hover:bg-slate-700"
                   onClick={onEdit}
                 >
-                  Edit
+                  {t('tEdit')}
                 </button>
               )}
               {onDelete && (
@@ -298,7 +315,7 @@ function TaskCard({
                   onClick={onDelete}
                   disabled={deleting}
                 >
-                  {deleting ? 'Deleting…' : 'Delete'}
+                  {t(deleting ? 'tDeleting' : 'tDelete')}
                 </button>
               )}
             </div>
@@ -336,6 +353,7 @@ function AssigneePicker({
   email: string
   onChange: (next: { query: string; email: string }) => void
 }) {
+  const { t } = useAppLocale()
   const [open, setOpen] = useState(false)
 
   const q = query.trim().toLowerCase()
@@ -369,7 +387,7 @@ function AssigneePicker({
         }}
         onFocus={() => setOpen(true)}
         onBlur={() => setOpen(false)}
-        placeholder="Name or email"
+        placeholder={t('tNameOrEmail')}
         // Browsers ignore autoComplete="off" for contact-like fields and show their
         // saved name/email overlay; "new-password" reliably suppresses that overlay
         // on a plain text input. The data-* attrs opt out of password-manager
@@ -409,8 +427,11 @@ function AssigneePicker({
 
 export function Tasks() {
   const { user } = useAuth()
+  const { t } = useAppLocale()
   const qc = useQueryClient()
-  const [tab, setTab] = useState<Tab>('sent')
+  const [params, setParams] = useSearchParams()
+  const tab: Tab = params.get('tab') === 'received' ? 'received' : 'sent'
+  const setTab = (next: Tab) => setParams({ tab: next }, { replace: true })
 
   const tasksQuery = useQuery({
     queryKey: ['tasks', tab, user?.id],
@@ -494,13 +515,7 @@ export function Tasks() {
       qc.invalidateQueries({ queryKey: ['tasks'] })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
     },
-    onError: (err, task) => {
-      const e = err as { response?: { data?: { error?: string } }; message?: string }
-      setDoneError({
-        id: task.id,
-        message: e.response?.data?.error ?? e.message ?? 'Failed to complete task',
-      })
-    },
+    onError: (_err, task) => setDoneError({ id: task.id, message: t('tDoneError') }),
     onSettled: () => setPending(null),
   })
 
@@ -651,24 +666,24 @@ export function Tasks() {
   return (
     <div className="max-w-4xl">
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 className="text-lg font-bold text-white">Tasks</h2>
+        <h2 className="text-lg font-bold text-white">{t('navTasks')}</h2>
         <div className="flex gap-1.5">
-          {(['sent', 'received'] as const).map(t => (
+          {(['sent', 'received'] as const).map(value => (
             <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`rounded-full px-3 py-0.5 text-xs capitalize transition ${
-                t === tab
+              key={value}
+              onClick={() => setTab(value)}
+              className={`rounded-full px-3 py-0.5 text-xs transition ${
+                value === tab
                   ? 'bg-indigo-600 text-white'
                   : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
               }`}
             >
-              {t}
+              {t(value === 'sent' ? 'tSent' : 'tReceived')}
             </button>
           ))}
         </div>
         {tasksQuery.data && (
-          <span className="text-xs text-slate-500">{tasks.length} open</span>
+          <span className="text-xs text-slate-500">{tasks.length} {t('tOpen')}</span>
         )}
         <Button
           className="ml-auto"
@@ -678,33 +693,35 @@ export function Tasks() {
             setFormOpen(true)
           }}
         >
-          + New task
+          + {t('tNew')}
         </Button>
       </div>
 
       {tasksQuery.isLoading && <Skeleton />}
       {tasksQuery.error && (
         <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
-          Failed to load tasks. Make sure the server is running.
+          {t('tLoadError')}
         </div>
       )}
 
       {tasksQuery.data && tasks.length > 0 && (
         <div className="divide-y divide-slate-800 rounded-lg border border-slate-800 bg-slate-900/40">
-          {tasks.map(t => (
+          {tasks.map(task => (
             <TaskCard
-              key={t.id}
-              task={t}
+              key={task.id}
+              task={task}
               tab={tab}
-              onStart={() => startTask.mutate(t)}
-              onDone={() => doneTask.mutate(t)}
-              onEdit={tab === 'sent' ? () => startEdit(t) : undefined}
-              onDelete={tab === 'sent' ? () => deleteTask.mutate(t) : undefined}
-              onToggleSubtask={index => toggleSubtask.mutate({ task: t, index })}
-              pending={pending?.id === t.id ? pending.action : null}
-              subtaskBusy={togglingId === t.id}
-              deleting={deletingId === t.id}
-              doneError={doneError?.id === t.id ? doneError.message : null}
+              // A single received task (the welcome one) shows its Start button right away.
+              defaultOpen={tab === 'received' && tasks.length === 1}
+              onStart={() => startTask.mutate(task)}
+              onDone={() => doneTask.mutate(task)}
+              onEdit={tab === 'sent' ? () => startEdit(task) : undefined}
+              onDelete={tab === 'sent' ? () => deleteTask.mutate(task) : undefined}
+              onToggleSubtask={index => toggleSubtask.mutate({ task, index })}
+              pending={pending?.id === task.id ? pending.action : null}
+              subtaskBusy={togglingId === task.id}
+              deleting={deletingId === task.id}
+              doneError={doneError?.id === task.id ? doneError.message : null}
             />
           ))}
         </div>
@@ -713,23 +730,32 @@ export function Tasks() {
       {tasksQuery.data && tasks.length === 0 && (
         <div className="rounded-lg border border-dashed border-slate-800 p-8 text-center text-sm text-slate-400">
           {tab === 'sent'
-            ? 'You have no open tasks. Send one with + New task.'
-            : 'Nothing on your plate — no open tasks assigned to you.'}
+            ? t('tEmptySent')
+            : t('tEmptyReceived')}
+          {tab === 'sent' && (
+            <button
+              type="button"
+              onClick={() => setTab('received')}
+              className="mt-3 block w-full font-medium text-indigo-400 hover:text-indigo-300"
+            >
+              {t('tSeeReceived')} →
+            </button>
+          )}
         </div>
       )}
 
       <Modal
         open={formOpen}
-        title={editingId ? 'Edit task' : 'Send a task'}
+        title={t(editingId ? 'tEditTitle' : 'tSendTitle')}
         onClose={closeForm}
       >
         <div className="flex flex-col gap-3">
-          <Field label="assignee (name or email)">
+          <Field label={t('tAssigneeLabel')}>
             {editingId ? (
               <>
                 <Input value={assigneeQuery} disabled />
                 <p className="mt-1 text-[11px] text-slate-500">
-                  The assignee can't be changed after a task is sent.
+                  {t('tAssigneeLocked')}
                 </p>
               </>
             ) : (
@@ -744,23 +770,23 @@ export function Tasks() {
               />
             )}
           </Field>
-          <Field label="title">
+          <Field label={t('tTitle')}>
             <Input value={name} onChange={e => setName(e.target.value)} />
           </Field>
-          <Field label="description">
+          <Field label={t('tDescription')}>
             <Textarea
               rows={3}
               value={description}
               onChange={e => setDescription(e.target.value)}
             />
           </Field>
-          <Field label="subtasks">
+          <Field label={t('tSubtasks')}>
             <div className="flex flex-col gap-2">
               {subtasks.map((s, i) => (
                 <div key={i} className="flex gap-2">
                   <Input
                     value={s}
-                    placeholder={`Step ${i + 1}`}
+                    placeholder={`${t('tStep')} ${i + 1}`}
                     onChange={e =>
                       setSubtasks(prev =>
                         prev.map((v, j) => (j === i ? e.target.value : v))
@@ -772,7 +798,7 @@ export function Tasks() {
                     onClick={() =>
                       setSubtasks(prev => prev.filter((_, j) => j !== i))
                     }
-                    aria-label={`Remove subtask ${i + 1}`}
+                    aria-label={`${t('tRemoveStep')} ${i + 1}`}
                     className="shrink-0 rounded-md border border-slate-700 px-2 text-slate-400 transition hover:bg-slate-800 hover:text-slate-200"
                   >
                     ✕
@@ -784,24 +810,24 @@ export function Tasks() {
                 onClick={() => setSubtasks(prev => [...prev, ''])}
                 className="self-start text-xs font-medium text-indigo-400 hover:text-indigo-300"
               >
-                + Add subtask
+                + {t('tAddStep')}
               </button>
             </div>
           </Field>
-          <Field label="Start date">
+          <Field label={t('tStartDate')}>
             <DateTimePicker
               value={startDate}
               min={nowLocalInputValue()}
               onChange={setStartDate}
-              placeholder="Pick a start date"
+              placeholder={t('tPickStart')}
             />
           </Field>
-          <Field label="Due date">
+          <Field label={t('tDueDate')}>
             <DateTimePicker
               value={dueDate}
               min={startDate || nowLocalInputValue()}
               onChange={setDueDate}
-              placeholder="Pick a due date"
+              placeholder={t('tPickDue')}
             />
           </Field>
           {editingId ? (
@@ -809,24 +835,24 @@ export function Tasks() {
               onClick={() => updateTask.mutate()}
               disabled={updateTask.isPending || !name}
             >
-              {updateTask.isPending ? 'Saving…' : 'Save changes'}
+              {t(updateTask.isPending ? 'tSaving' : 'tSave')}
             </Button>
           ) : (
             <Button
               onClick={() => createTask.mutate()}
               disabled={createTask.isPending || !assigneeEmail || !name}
             >
-              {createTask.isPending ? 'Sending…' : 'Send task'}
+              {t(createTask.isPending ? 'tSending' : 'tSend')}
             </Button>
           )}
           {!editingId && createTask.error && (
             <p className="text-xs text-rose-400">
-              {(createTask.error as Error).message}
+              {t('tFormError')}
             </p>
           )}
           {editingId && updateTask.error && (
             <p className="text-xs text-rose-400">
-              {(updateTask.error as Error).message}
+              {t('tFormError')}
             </p>
           )}
         </div>

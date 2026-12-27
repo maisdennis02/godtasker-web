@@ -40,6 +40,8 @@ export interface SubTask {
 
 export interface Task {
   id: number
+  confirm_photo?: boolean
+  location_required?: boolean | null
   name?: string
   description?: string
   status?: unknown
@@ -110,6 +112,8 @@ export interface AuthUser {
   bio?: string | null
   subscriber?: boolean
   avatar?: FileRef | null
+  /** New account that has not said how it found LalaTask yet. */
+  ask_heard_from?: boolean
   // false for accounts created via Google that never set a password
   has_password?: boolean
 }

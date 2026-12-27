@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import appIconUrl from '../assets/app-icon.png'
 import type { Locale, MessageKey } from '../i18n/landing'
-import { BETA_LINKS } from '../lib/betaLinks'
+import { APP_LINKS } from '../lib/appLinks'
 
 export type T = (key: MessageKey) => string
 
@@ -51,67 +51,47 @@ export function LangToggle({
   )
 }
 
-// The three closed-testing steps. Rendered inside the landing page (#beta) and
-// standalone at /beta — the latter is the "link in bio" for the reels.
-export function BetaSteps({ t }: { t: T }) {
-  const steps: { title: MessageKey; body: MessageKey; cta: MessageKey; href: string }[] = [
-    { title: 'betaStep1Title', body: 'betaStep1Body', cta: 'betaStep1Cta', href: BETA_LINKS.group },
-    { title: 'betaStep2Title', body: 'betaStep2Body', cta: 'betaStep2Cta', href: BETA_LINKS.optIn },
-    {
-      title: 'betaStep3Title',
-      body: 'betaStep3Body',
-      cta: 'betaStep3Cta',
-      href: BETA_LINKS.install,
-    },
-  ]
+// The two ways in: the Android app and the browser. Used on the landing page
+// (#app) and at /beta, the address older posts and bios still point to.
+export function GetApp({ t }: { t: T }) {
+  const card = 'flex flex-col rounded-xl border border-slate-800 bg-slate-900/60 p-6'
+  const button =
+    'mt-6 inline-block rounded-lg px-4 py-2 text-center text-sm font-semibold transition duration-200 motion-safe:hover:-translate-y-0.5'
   return (
     <div>
-      <ol className="grid gap-4 md:grid-cols-3">
-        {steps.map((s, i) => (
-          <li
-            key={s.title}
-            className="relative flex flex-col rounded-xl border border-slate-800 bg-slate-900/60 p-6 pt-8 transition duration-300 hover:border-indigo-500/40 hover:shadow-lg hover:shadow-indigo-950/40"
-          >
-            <span className="absolute -top-4 left-6 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white shadow-lg shadow-indigo-950/60">
-              {i + 1}
-            </span>
-            <h3 className="font-semibold text-white">{t(s.title)}</h3>
-            <p className="mt-1.5 grow text-sm leading-relaxed text-slate-400">{t(s.body)}</p>
-            <a
-              href={s.href}
-              target="_blank"
-              rel="noreferrer"
-              className={`mt-5 inline-block rounded-lg px-4 py-2 text-center text-sm font-semibold transition duration-200 motion-safe:hover:-translate-y-0.5 ${
-                i === 0
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-950/50 hover:bg-indigo-500'
-                  : 'border border-indigo-500/40 text-indigo-300 hover:border-indigo-400 hover:bg-indigo-500/10 hover:text-white'
-              }`}
-            >
-              {t(s.cta)} ↗
-            </a>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-6 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-        {t('betaNote')}
-      </p>
-      <div className="mt-4 flex flex-col gap-2 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between">
-        <p>
-          {t('betaIphone')}{' '}
-          <Link to="/login?mode=register" className="font-medium text-indigo-400 hover:text-indigo-300">
-            lalatask.com/login →
-          </Link>
-        </p>
-        <p>
-          {t('betaFeedback')}{' '}
+      <div className="mx-auto grid max-w-3xl gap-4 md:grid-cols-2">
+        <div className={card}>
+          <h3 className="font-semibold text-white">{t('appAndroidTitle')}</h3>
+          <p className="mt-2 grow text-sm leading-relaxed text-slate-400">{t('appAndroidBody')}</p>
           <a
-            href={`mailto:${BETA_LINKS.supportEmail}`}
-            className="font-medium text-indigo-400 hover:text-indigo-300"
+            href={APP_LINKS.install}
+            target="_blank"
+            rel="noreferrer"
+            className={`${button} bg-indigo-600 text-white shadow-md shadow-indigo-950/50 hover:bg-indigo-500`}
           >
-            {BETA_LINKS.supportEmail}
+            {t('appAndroidCta')} ↗
           </a>
-        </p>
+        </div>
+        <div className={card}>
+          <h3 className="font-semibold text-white">{t('appWebTitle')}</h3>
+          <p className="mt-2 grow text-sm leading-relaxed text-slate-400">{t('appWebBody')}</p>
+          <Link
+            to="/login?mode=register"
+            className={`${button} border border-indigo-500/40 text-indigo-300 hover:border-indigo-400 hover:bg-indigo-500/10 hover:text-white`}
+          >
+            {t('appWebCta')}
+          </Link>
+        </div>
       </div>
+      <p className="mt-6 text-center text-sm text-slate-400">
+        {t('appFeedback')}{' '}
+        <a
+          href={`mailto:${APP_LINKS.supportEmail}`}
+          className="font-medium text-indigo-400 hover:text-indigo-300"
+        >
+          {APP_LINKS.supportEmail}
+        </a>
+      </p>
     </div>
   )
 }

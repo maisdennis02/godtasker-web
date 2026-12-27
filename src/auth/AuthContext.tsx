@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { signupLocale } from '../i18n/app'
 import { api, setToken } from '../lib/api'
+import { visitSource } from '../lib/source'
 import type { AuthUser, SessionResponse } from '../types'
 
 interface AuthState {
@@ -47,15 +49,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function loginWithGoogle(idToken: string) {
     const { data } = await api.post<SessionResponse>('/sessions/google', {
       idToken,
-      // Browser language: a brand-new account gets its welcome task in it.
-      locale: navigator.language,
+      // Only used for a brand-new account, whose welcome task comes in this language.
+      locale: signupLocale(),
+      source: visitSource,
     })
     setToken(data.token)
     setUser(data.user)
   }
 
   async function register(input: RegisterInput) {
-    await api.post('/users', input)
+    await api.post('/users', { ...input, locale: signupLocale(), source: visitSource })
     // Registration does not return a token; log in to obtain one.
     await login(input.email, input.password)
   }

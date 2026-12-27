@@ -2,6 +2,9 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
+import { FirstSteps, HeardFrom } from '../components/FirstSteps'
+import { useAppLocale } from '../i18n/app'
+import type { AppKey, AppT } from '../i18n/app'
 
 type Tone = 'default' | 'urgent' | 'warning' | 'good'
 
@@ -17,11 +20,11 @@ function num(value: unknown): number {
   return Number.isFinite(n) ? n : 0
 }
 
-function greeting(): string {
+function greeting(): AppKey {
   const h = new Date().getHours()
-  if (h < 12) return 'Good morning'
-  if (h < 18) return 'Good afternoon'
-  return 'Good evening'
+  if (h < 12) return 'morning'
+  if (h < 18) return 'afternoon'
+  return 'evening'
 }
 
 // Inline value+label chip — the breakdown reads as one scannable strip
@@ -52,11 +55,13 @@ function AttentionCard({
   value,
   tone,
   hint,
+  t: translate,
 }: {
   label: string
   value: number
   tone: Tone
   hint: string
+  t: AppT
 }) {
   const active = value > 0
   const t = active ? TONE[tone] : TONE.default
@@ -70,7 +75,7 @@ function AttentionCard({
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-slate-400">{label}</span>
         <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${t.chip}`}>
-          {active ? 'needs action' : 'all clear'}
+          {translate(active ? 'needsAction' : 'allClear')}
         </span>
       </div>
       <p className={`mt-1 text-2xl font-bold ${t.value}`}>{value}</p>
@@ -83,6 +88,8 @@ function AttentionCard({
 function RoleSection({
   title,
   cta,
+  to,
+  t,
   total,
   initiated,
   finished,
@@ -94,6 +101,8 @@ function RoleSection({
 }: {
   title: string
   cta: string
+  to: string
+  t: AppT
   total: number
   initiated: number
   finished: number
@@ -112,7 +121,7 @@ function RoleSection({
           <p className="text-2xl font-bold text-white">{total}</p>
         </div>
         <Link
-          to="/tasks"
+          to={to}
           className="text-xs font-medium text-indigo-400 hover:text-indigo-300"
         >
           {cta} →
@@ -121,7 +130,7 @@ function RoleSection({
 
       <div className="mb-2">
         <div className="mb-1 flex justify-between text-xs text-slate-400">
-          <span>{finished} finished</span>
+          <span>{finished} {t('chipFinished')}</span>
           <span>{pct}%</span>
         </div>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
@@ -133,13 +142,13 @@ function RoleSection({
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        <StatChip label="in progress" value={initiated} />
-        <StatChip label="finished" value={finished} tone="good" />
-        <StatChip label="canceled" value={canceled} />
-        <StatChip label="overdue" value={overdue} tone="urgent" />
-        <StatChip label="due today" value={todayDue} tone="warning" />
-        <StatChip label="due tomorrow" value={tomorrowDue} />
-        <StatChip label="due this week" value={weekDue} />
+        <StatChip label={t('chipInProgress')} value={initiated} />
+        <StatChip label={t('chipFinished')} value={finished} tone="good" />
+        <StatChip label={t('chipCanceled')} value={canceled} />
+        <StatChip label={t('chipOverdue')} value={overdue} tone="urgent" />
+        <StatChip label={t('chipToday')} value={todayDue} tone="warning" />
+        <StatChip label={t('chipTomorrow')} value={tomorrowDue} />
+        <StatChip label={t('chipWeek')} value={weekDue} />
       </div>
     </section>
   )
@@ -161,6 +170,7 @@ function Skeleton() {
 
 export function Dashboard() {
   const { user } = useAuth()
+  const { t } = useAppLocale()
   const id = user?.id
 
   const { data, isLoading, error, refetch, isFetching } = useQuery({
@@ -175,7 +185,14 @@ export function Dashboard() {
     },
   })
 
-  const name = user?.user_name || user?.email?.split('@')[0] || 'there'
+  const name = user?.user_name || user?.email?.split('@')[0] || ''
+
+  // Still learning the app: hasn't finished a task or hasn't sent one, and has
+  // so few that the hint is news rather than nagging.
+  const newcomer =
+    !!data &&
+    (num(data.workerCountFinished) === 0 || num(data.userCountSent) === 0) &&
+    num(data.userCountSent) + num(data.workerCountReceived) < 5
 
   const totalOverdue =
     data ? num(data.userCountOverDue) + num(data.workerCountOverDue) : 0
@@ -191,10 +208,10 @@ export function Dashboard() {
       <div className="mb-3 flex items-start justify-between">
         <div>
           <h2 className="text-lg font-bold text-white">
-            {greeting()}, {name} 👋
+            {t(greeting())}, {name} 👋
           </h2>
           <p className="text-xs text-slate-400">
-            Here's what's on your plate today.
+            {t('subtitle')}
           </p>
         </div>
         {data && (
@@ -203,7 +220,7 @@ export function Dashboard() {
             disabled={isFetching}
             className="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 disabled:opacity-50"
           >
-            {isFetching ? 'Refreshing…' : 'Refresh'}
+            {t(isFetching ? 'refreshing' : 'refresh')}
           </button>
         )}
       </div>
@@ -213,45 +230,56 @@ export function Dashboard() {
       {error && (
         <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4">
           <p className="text-sm font-medium text-rose-300">
-            Couldn't load your dashboard.
+            {t('loadError')}
           </p>
           <p className="mt-1 text-xs text-rose-400/80">
-            Make sure the server is running, then{' '}
             <button onClick={() => refetch()} className="underline hover:text-rose-200">
-              try again
+              {t('tryAgain')}
             </button>
-            .
           </p>
         </div>
       )}
 
       {data && (
         <div className="space-y-3">
+          {newcomer && (
+            <FirstSteps
+              received={num(data.workerCountFinished) > 0}
+              sent={num(data.userCountSent) > 0}
+              t={t}
+            />
+          )}
+          <HeardFrom t={t} />
+
           {/* Attention row — surfaces what's urgent across both roles. */}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <AttentionCard
-              label="Overdue"
+              t={t}
+              label={t('overdue')}
               value={totalOverdue}
               tone="urgent"
-              hint="Past their due date"
+              hint={t('overdueHint')}
             />
             <AttentionCard
-              label="Due today"
+              t={t}
+              label={t('dueToday')}
               value={totalDueToday}
               tone="warning"
-              hint="Wrap these up today"
+              hint={t('dueTodayHint')}
             />
             <AttentionCard
-              label="Due tomorrow"
+              t={t}
+              label={t('dueTomorrow')}
               value={totalDueTomorrow}
               tone="default"
-              hint="Coming up next"
+              hint={t('dueTomorrowHint')}
             />
             <AttentionCard
-              label="In progress"
+              t={t}
+              label={t('inProgress')}
               value={totalInProgress}
               tone="default"
-              hint="Currently active"
+              hint={t('inProgressHint')}
             />
           </div>
 
@@ -260,26 +288,28 @@ export function Dashboard() {
               <span className="font-semibold text-white">
                 {num(data.countFollowing)}
               </span>{' '}
-              following
+              {t('following')}
             </span>
             <span className="text-slate-700">·</span>
             <span>
               <span className="font-semibold text-white">
                 {num(data.countFollowers)}
               </span>{' '}
-              followers
+              {t('followers')}
             </span>
             <Link
               to="/people"
               className="ml-auto text-xs font-medium text-indigo-400 hover:text-indigo-300"
             >
-              Manage people →
+              {t('managePeople')} →
             </Link>
           </div>
 
           <RoleSection
-            title="Tasks you sent"
-            cta="View sent"
+            title={t('sentTitle')}
+            cta={t('sentCta')}
+            to="/tasks"
+            t={t}
             total={num(data.userCountSent)}
             initiated={num(data.userCountInitiated)}
             finished={num(data.userCountFinished)}
@@ -291,8 +321,10 @@ export function Dashboard() {
           />
 
           <RoleSection
-            title="Tasks you received"
-            cta="View received"
+            title={t('receivedTitle')}
+            cta={t('receivedCta')}
+            to="/tasks?tab=received"
+            t={t}
             total={num(data.workerCountReceived)}
             initiated={num(data.workerCountInitiated)}
             finished={num(data.workerCountFinished)}

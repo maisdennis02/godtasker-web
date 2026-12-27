@@ -1,20 +1,25 @@
 import { Suspense } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { useAppLocale, useDocumentLang } from '../i18n/app'
+import type { AppKey } from '../i18n/app'
+import { LangToggle } from './landing-shared'
 
-const NAV = [
-  { to: '/', label: 'Dashboard', end: true },
-  { to: '/tasks', label: 'Tasks' },
-  { to: '/people', label: 'People' },
-  { to: '/offerings', label: 'Offerings' },
-  { to: '/chat', label: 'Chat' },
-  { to: '/profile', label: 'Profile' },
-  { to: '/console', label: 'API Console' },
+const NAV: { to: string; label: AppKey | null; end?: boolean }[] = [
+  { to: '/', label: 'navDashboard', end: true },
+  { to: '/tasks', label: 'navTasks' },
+  { to: '/people', label: 'navPeople' },
+  { to: '/offerings', label: 'navOfferings' },
+  { to: '/chat', label: 'navChat' },
+  { to: '/profile', label: 'navProfile' },
+  { to: '/console', label: null },
 ]
 
 export function Layout() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { locale, setLocale, t } = useAppLocale()
+  useDocumentLang(locale)
 
   function handleLogout() {
     logout()
@@ -22,34 +27,35 @@ export function Layout() {
   }
 
   return (
-    <div className="flex h-full">
-      <aside className="flex w-48 shrink-0 flex-col border-r border-slate-800 bg-slate-900/80 p-3">
-        <div className="mb-4">
+    <div className="flex h-full flex-col md:flex-row">
+      <aside className="flex shrink-0 flex-col border-b border-slate-800 bg-slate-900/80 p-3 md:w-48 md:border-r md:border-b-0">
+        <div className="mb-3 flex items-center justify-between gap-3 md:mb-4">
           <h1 className="text-lg font-bold text-white">LalaTask</h1>
-          <p className="text-xs text-slate-500">web client</p>
+          <LangToggle locale={locale} setLocale={setLocale} />
         </div>
-        <nav className="flex flex-col gap-1">
+        {/* Phones get one row that scrolls sideways instead of a side column. */}
+        <nav className="flex gap-1 overflow-x-auto md:flex-col">
           {NAV.map(item => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `rounded-md px-2.5 py-1.5 text-sm transition ${
+                `shrink-0 rounded-md px-2.5 py-1.5 text-sm transition ${
                   isActive
                     ? 'bg-indigo-600 text-white'
                     : 'text-slate-300 hover:bg-slate-800'
                 }`
               }
             >
-              {item.label}
+              {item.label ? t(item.label) : 'API Console'}
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto border-t border-slate-800 pt-4 text-xs text-slate-400">
+        <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-800 pt-3 text-xs text-slate-400 md:mt-auto md:block md:pt-4">
           <NavLink
             to="/profile"
-            className="mb-2 flex items-center gap-2 rounded-md p-1 transition hover:bg-slate-800"
+            className="flex min-w-0 items-center md:mb-2 gap-2 rounded-md p-1 transition hover:bg-slate-800"
           >
             {user?.avatar?.url ? (
               <img
@@ -71,13 +77,13 @@ export function Layout() {
           </NavLink>
           <button
             onClick={handleLogout}
-            className="text-rose-400 hover:text-rose-300"
+            className="shrink-0 text-rose-400 hover:text-rose-300"
           >
-            Log out
+            {t('logOut')}
           </button>
         </div>
       </aside>
-      <main className="flex-1 overflow-auto p-4">
+      <main className="min-h-0 flex-1 overflow-auto p-4">
         {/* Boundary here so lazy pages load without blanking the sidebar. */}
         <Suspense
           fallback={<div className="p-12 text-sm text-slate-400">Loading…</div>}
