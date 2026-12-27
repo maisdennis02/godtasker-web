@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
+import { useAppLocale } from '../i18n/app'
 import { ChatWindow } from '../chat/ChatWindow'
 import { useBlockedEmails } from '../lib/blocks'
 import { Button, Input } from '../components/ui'
@@ -12,6 +13,7 @@ import type { Conversation, User } from '../types'
 
 export function Chat() {
   const { user } = useAuth()
+  const { t } = useAppLocale()
   const qc = useQueryClient()
   const me = user?.email ?? ''
   const [params] = useSearchParams()
@@ -95,7 +97,7 @@ export function Chat() {
     const typed = newEmail.trim()
     if (!typed) return
     if (typed.toLowerCase() === me.toLowerCase()) {
-      setAddError("You can't start a conversation with yourself")
+      setAddError(t('cSelf'))
       return
     }
     // If the user list is loaded, only accept a known account (with its
@@ -105,7 +107,7 @@ export function Chat() {
       u => u.email?.toLowerCase() === typed.toLowerCase()
     )
     if (people.data && !match) {
-      setAddError(`No user with email ${typed}`)
+      setAddError(t('cNoUser', { email: typed }))
       return
     }
     setAddError(null)
@@ -114,12 +116,14 @@ export function Chat() {
   }
 
   return (
-    // 2rem = the main area's p-4 top+bottom padding.
-    <div className="grid h-[calc(100vh-2rem)] grid-cols-[260px_1fr] gap-4">
-      <div className="flex flex-col rounded-lg border border-slate-800 bg-slate-900/60">
+    // Phones show one thing at a time: the list, or the open conversation.
+    <div className="grid h-full min-h-80 grid-rows-[minmax(0,1fr)] gap-4 md:grid-cols-[260px_minmax(0,1fr)]">
+      <div
+        className={`${selected ? 'hidden md:flex' : 'flex'} min-h-0 flex-col rounded-lg border border-slate-800 bg-slate-900/60`}
+      >
         <div className="border-b border-slate-800 p-3">
           <p className="mb-2 text-sm font-semibold text-slate-200">
-            Conversations
+            {t('cTitle')}
           </p>
           <div className="flex gap-1.5">
             <Input
@@ -131,9 +135,11 @@ export function Chat() {
               onKeyDown={e => {
                 if (e.key === 'Enter') startChatWithTyped()
               }}
-              placeholder="user email…"
+              placeholder={t('cEmail')}
             />
-            <Button onClick={startChatWithTyped}>+</Button>
+            <Button onClick={startChatWithTyped} aria-label={t('cStart')}>
+              +
+            </Button>
           </div>
           {addError && <p className="mt-1.5 text-xs text-rose-400">{addError}</p>}
         </div>
@@ -155,8 +161,8 @@ export function Chat() {
                   onClick={() =>
                     setToDelete({ id: convByEmail.get(email)!, email })
                   }
-                  aria-label={`Delete conversation with ${email}`}
-                  className="shrink-0 rounded p-1 text-xs text-slate-600 opacity-0 transition hover:bg-slate-800 hover:text-rose-300 focus:opacity-100 group-hover:opacity-100"
+                  aria-label={t('cDelete', { email })}
+                  className="shrink-0 rounded p-1 text-xs text-slate-500 transition hover:bg-slate-800 hover:text-rose-300 focus:opacity-100 md:opacity-0 md:group-hover:opacity-100"
                 >
                   ✕
                 </button>
@@ -165,14 +171,14 @@ export function Chat() {
           ))}
           {counterparts.length === 0 && (
             <p className="px-2.5 py-1.5 text-xs text-slate-500">
-              No conversations yet — pick someone below, or add an email above.
+              {t('cEmpty')}
             </p>
           )}
 
           {followingToShow.length > 0 && (
             <>
               <p className="mt-2 mb-1 px-2.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                Following
+                {t('cFollowing')}
               </p>
               {followingToShow.map(person => (
                 <button
@@ -194,28 +200,35 @@ export function Chat() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-slate-800 bg-slate-900/60">
+      <div
+        className={`${selected ? '' : 'hidden md:block'} min-h-0 rounded-lg border border-slate-800 bg-slate-900/60`}
+      >
         {selected ? (
-          <ChatWindow key={selected} me={me} counterpart={selected} />
+          <ChatWindow
+            key={selected}
+            me={me}
+            counterpart={selected}
+            onBack={() => setSelected(null)}
+          />
         ) : (
           <div className="flex h-full items-center justify-center text-slate-500">
-            Select or start a conversation.
+            {t('cPick')}
           </div>
         )}
       </div>
 
       <ConfirmDialog
         open={!!toDelete}
-        title="Delete conversation?"
+        title={t('cDeleteTitle')}
         message={
           toDelete
-            ? `The conversation with ${toDelete.email} and all its messages will be deleted.`
+            ? t('cDeleteBody', { email: toDelete.email })
             : undefined
         }
-        confirmLabel="Delete"
+        confirmLabel={t('tDelete')}
         tone="danger"
         pending={deleteConv.isPending}
-        error={deleteConv.error ? (deleteConv.error as Error).message : undefined}
+        error={deleteConv.error ? t('actionError') : undefined}
         onConfirm={() => toDelete && deleteConv.mutate(toDelete)}
         onCancel={() => {
           setToDelete(null)

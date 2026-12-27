@@ -2,10 +2,19 @@ import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
+import { useAppLocale } from '../i18n/app'
+import type { AppKey } from '../i18n/app'
 import { Button, Card, Field, Input, Select, Textarea } from '../components/ui'
 import type { User } from '../types'
 
-const GENDERS = ['', 'female', 'male', 'non-binary', 'other', 'prefer not to say']
+// Stored in English; only the label is translated.
+const GENDERS: Record<string, AppKey> = {
+  female: 'gFemale',
+  male: 'gMale',
+  'non-binary': 'gNonBinary',
+  other: 'gOther',
+  'prefer not to say': 'gUndisclosed',
+}
 
 // The fields a user can edit here. Email is intentionally excluded — it is the
 // login identity and tasks/messages/follows are keyed by it, so it stays read-only.
@@ -63,6 +72,7 @@ function initials(name: string): string {
 
 export function Profile() {
   const { user, updateUser } = useAuth()
+  const { t } = useAppLocale()
   const qc = useQueryClient()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [form, setForm] = useState<FormState>(EMPTY)
@@ -141,9 +151,9 @@ export function Profile() {
   return (
     <div className="mx-auto max-w-4xl">
       <div className="mb-3">
-        <h2 className="text-lg font-bold text-white">Profile</h2>
+        <h2 className="text-lg font-bold text-white">{t('navProfile')}</h2>
         <p className="text-xs text-slate-400">
-          Update your details and profile photo.
+          {t('fSubtitle')}
         </p>
       </div>
 
@@ -153,7 +163,7 @@ export function Profile() {
 
       {error && (
         <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
-          Failed to load your profile. Make sure the server is running.
+          {t('fLoadError')}
         </div>
       )}
 
@@ -190,15 +200,15 @@ export function Profile() {
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploadPhoto.isPending}
                   >
-                    {uploadPhoto.isPending ? 'Uploading…' : 'Change photo'}
+                    {t(uploadPhoto.isPending ? 'uploading' : 'fChangePhoto')}
                   </Button>
                   <span className="text-xs text-slate-500">
-                    JPG, PNG or GIF, up to 5&nbsp;MB.
+                    {t('fPhotoHint')}
                   </span>
                 </div>
                 {uploadPhoto.isError && (
                   <p className="mt-2 text-xs text-rose-400">
-                    {(uploadPhoto.error as Error).message}
+                    {t('fPhotoError')}
                   </p>
                 )}
               </div>
@@ -206,7 +216,7 @@ export function Profile() {
           </Card>
 
           {/* Details */}
-          <Card title="Your details">
+          <Card title={t('fDetails')}>
             <form
               onSubmit={e => {
                 e.preventDefault()
@@ -215,49 +225,50 @@ export function Profile() {
               className="space-y-3"
             >
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <Field label="First name">
+                <Field label={t('fFirst')}>
                   <Input value={form.first_name} onChange={set('first_name')} />
                 </Field>
-                <Field label="Last name">
+                <Field label={t('fLast')}>
                   <Input value={form.last_name} onChange={set('last_name')} />
                 </Field>
-                <Field label="Username">
+                <Field label={t('userName')}>
                   <Input value={form.user_name} onChange={set('user_name')} />
                 </Field>
-                <Field label="Email (read-only)">
+                <Field label={t('fEmail')}>
                   <Input value={email} disabled className="opacity-60" />
                 </Field>
-                <Field label="Phone number">
+                <Field label={t('fPhone')}>
                   <Input
                     value={form.phonenumber}
                     onChange={set('phonenumber')}
                     inputMode="tel"
                   />
                 </Field>
-                <Field label="Birth date">
+                <Field label={t('fBirth')}>
                   <Input
                     type="date"
                     value={form.birth_date}
                     onChange={set('birth_date')}
                   />
                 </Field>
-                <Field label="Gender">
+                <Field label={t('fGender')}>
                   <Select value={form.gender} onChange={set('gender')}>
-                    {GENDERS.map(g => (
-                      <option key={g} value={g}>
-                        {g === '' ? '—' : g}
+                    <option value="">—</option>
+                    {Object.entries(GENDERS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {t(label)}
                       </option>
                     ))}
                   </Select>
                 </Field>
-                <Field label="Occupation">
+                <Field label={t('fOccupation')}>
                   <Input value={form.occupation} onChange={set('occupation')} />
                 </Field>
                 <Field label="Instagram">
                   <Input
                     value={form.instagram}
                     onChange={set('instagram')}
-                    placeholder="@handle"
+                    placeholder="@"
                   />
                 </Field>
                 <Field label="LinkedIn">
@@ -265,26 +276,26 @@ export function Profile() {
                 </Field>
               </div>
 
-              <Field label="Bio">
+              <Field label={t('fBio')}>
                 <Textarea
                   value={form.bio}
                   onChange={set('bio')}
                   rows={4}
                   maxLength={2200}
-                  placeholder="Tell people a bit about yourself…"
+                  placeholder={t('fBioHint')}
                 />
               </Field>
 
               <div className="flex items-center gap-3">
                 <Button type="submit" disabled={saveProfile.isPending}>
-                  {saveProfile.isPending ? 'Saving…' : 'Save changes'}
+                  {t(saveProfile.isPending ? 'tSaving' : 'tSave')}
                 </Button>
                 {saveProfile.isSuccess && !saveProfile.isPending && (
-                  <span className="text-xs text-emerald-400">Saved ✓</span>
+                  <span className="text-xs text-emerald-400">{t('fSaved')}</span>
                 )}
                 {saveProfile.isError && (
                   <span className="text-xs text-rose-400">
-                    Couldn’t save. Please try again.
+                    {t('tFormError')}
                   </span>
                 )}
               </div>

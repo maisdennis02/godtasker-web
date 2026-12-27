@@ -1,6 +1,8 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { DayPicker } from 'react-day-picker'
+import { ptBR } from 'react-day-picker/locale/pt-BR'
 import 'react-day-picker/style.css'
+import { useAppLocale } from '../i18n/app'
 import { formatDate, parseLocalInput, toLocalInput } from '../lib/format'
 
 // Shrink the calendar from react-day-picker's roomy defaults (44px cells) to a
@@ -36,6 +38,7 @@ function timeOf(d: Date): string {
 }
 
 export function DateTimePicker({ value, onChange, min, placeholder }: Props) {
+  const { locale, t } = useAppLocale()
   const [open, setOpen] = useState(false)
   const wrapRef = useRef<HTMLDivElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
@@ -104,7 +107,7 @@ export function DateTimePicker({ value, onChange, min, placeholder }: Props) {
         className="flex w-full items-center justify-between gap-2 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-left text-sm text-slate-100 outline-none transition focus:border-indigo-500 hover:border-slate-600"
       >
         <span className={value ? '' : 'text-slate-500'}>
-          {value ? formatDate(value) : (placeholder ?? 'Select date & time')}
+          {value ? formatDate(value) : (placeholder ?? t('pickDateTime'))}
         </span>
         <svg
           viewBox="0 0 24 24"
@@ -125,6 +128,7 @@ export function DateTimePicker({ value, onChange, min, placeholder }: Props) {
         >
           <DayPicker
             mode="single"
+            locale={locale === 'pt' ? ptBR : undefined}
             style={compactCalendar}
             selected={selected}
             onSelect={handleSelectDay}
@@ -133,7 +137,7 @@ export function DateTimePicker({ value, onChange, min, placeholder }: Props) {
             showOutsideDays
           />
           <div className="mt-2 flex items-center gap-2 border-t border-slate-800 px-1 pt-2">
-            <span className="text-xs font-medium text-slate-400">Time</span>
+            <span className="text-xs font-medium text-slate-400">{t('time')}</span>
             <input
               type="time"
               value={time}
@@ -149,7 +153,7 @@ export function DateTimePicker({ value, onChange, min, placeholder }: Props) {
                 }}
                 className="ml-auto text-xs font-medium text-slate-400 hover:text-slate-200"
               >
-                Clear
+                {t('clear')}
               </button>
             )}
           </div>

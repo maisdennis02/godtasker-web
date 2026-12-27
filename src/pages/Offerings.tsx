@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
+import { useAppLocale } from '../i18n/app'
 import { Button, Field, Input, Select, Textarea } from '../components/ui'
 import { Modal } from '../components/Modal'
 import { OfferingCard } from '../components/OfferingCard'
@@ -22,6 +23,7 @@ function Skeleton({ count = 3 }: { count?: number }) {
 
 export function Offerings() {
   const { user } = useAuth()
+  const { t } = useAppLocale()
   const qc = useQueryClient()
   const [browseId, setBrowseId] = useState<string>('')
   const [requestingId, setRequestingId] = useState<number | null>(null)
@@ -161,7 +163,7 @@ export function Offerings() {
     <div className="space-y-4">
       <div>
         <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 className="text-lg font-bold text-white">My offerings</h2>
+          <h2 className="text-lg font-bold text-white">{t('oMine')}</h2>
           <Button
             className="ml-auto"
             onClick={() => {
@@ -170,13 +172,13 @@ export function Offerings() {
               setFormOpen(true)
             }}
           >
-            + New offering
+            + {t('oNew')}
           </Button>
         </div>
         {mine.isLoading && <Skeleton />}
         {mine.error && (
           <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
-            Failed to load your offerings.
+            {t('oLoadError')}
           </div>
         )}
         {mine.data && mine.data.offerings.length > 0 && (
@@ -195,17 +197,17 @@ export function Offerings() {
         )}
         {mine.data && mine.data.offerings.length === 0 && (
           <div className="rounded-lg border border-dashed border-slate-800 p-6 text-center text-sm text-slate-400">
-            You have no offerings yet — create one with + New offering.
+            {t('oEmpty')}
           </div>
         )}
       </div>
 
       <div>
-        <h2 className="mb-2 text-lg font-bold text-white">Browse & request</h2>
+        <h2 className="mb-2 text-lg font-bold text-white">{t('oBrowse')}</h2>
         <div className="mb-3 max-w-xs">
-          <Field label="Whose offerings?">
+          <Field label={t('oWhose')}>
             <Select value={browseId} onChange={e => setBrowseId(e.target.value)}>
-              <option value="">Select a person…</option>
+              <option value="">{t('oSelect')}</option>
               {people.data
                 ?.filter(p => p.id !== user?.id)
                 .map(p => (
@@ -232,54 +234,54 @@ export function Offerings() {
         )}
         {!browseId && (
           <p className="text-sm text-slate-500">
-            Pick someone above to see what they offer.
+            {t('oPick')}
           </p>
         )}
         {browseId && browse.data && browse.data.offerings.length === 0 && (
-          <p className="text-sm text-slate-500">This person has no offerings.</p>
+          <p className="text-sm text-slate-500">{t('oNone')}</p>
         )}
         {request.isSuccess && (
           <p className="mt-2 text-sm text-emerald-400">
-            Requested — a task was created and now appears in your Sent tasks.
+            {t('oRequested')}
           </p>
         )}
         {request.error && (
           <p className="mt-2 text-sm text-rose-400">
-            {(request.error as Error).message}
+            {t('actionError')}
           </p>
         )}
       </div>
 
       <Modal
         open={formOpen}
-        title={editing ? 'Edit offering' : 'Create an offering'}
+        title={t(editing ? 'oEditTitle' : 'oCreateTitle')}
         onClose={closeForm}
       >
         <div className="flex flex-col gap-3">
-          <Field label="name">
+          <Field label={t('oName')}>
             <Input value={name} onChange={e => setName(e.target.value)} />
           </Field>
-          <Field label="description">
+          <Field label={t('tDescription')}>
             <Textarea
               rows={3}
               value={description}
               onChange={e => setDescription(e.target.value)}
             />
           </Field>
-          <Field label="price">
+          <Field label={t('tPrice')}>
             <Input
               type="number"
               value={price}
               onChange={e => setPrice(e.target.value)}
             />
           </Field>
-          <Field label="subtasks">
+          <Field label={t('tSubtasks')}>
             <div className="flex flex-col gap-2">
               {subtasks.map((s, i) => (
                 <div key={i} className="flex gap-2">
                   <Input
                     value={s}
-                    placeholder={`Step ${i + 1}`}
+                    placeholder={`${t('tStep')} ${i + 1}`}
                     onChange={e =>
                       setSubtasks(prev =>
                         prev.map((v, j) => (j === i ? e.target.value : v))
@@ -291,7 +293,7 @@ export function Offerings() {
                     onClick={() =>
                       setSubtasks(prev => prev.filter((_, j) => j !== i))
                     }
-                    aria-label={`Remove subtask ${i + 1}`}
+                    aria-label={`${t('tRemoveStep')} ${i + 1}`}
                     className="shrink-0 rounded-md border border-slate-700 px-2 text-slate-400 transition hover:bg-slate-800 hover:text-slate-200"
                   >
                     ✕
@@ -303,7 +305,7 @@ export function Offerings() {
                 onClick={() => setSubtasks(prev => [...prev, ''])}
                 className="self-start text-xs font-medium text-indigo-400 hover:text-indigo-300"
               >
-                + Add subtask
+                + {t('tAddStep')}
               </button>
             </div>
           </Field>
@@ -312,24 +314,24 @@ export function Offerings() {
               onClick={() => update.mutate()}
               disabled={update.isPending || !name}
             >
-              {update.isPending ? 'Saving…' : 'Save changes'}
+              {t(update.isPending ? 'tSaving' : 'tSave')}
             </Button>
           ) : (
             <Button
               onClick={() => create.mutate()}
               disabled={create.isPending || !name}
             >
-              {create.isPending ? 'Creating…' : 'Create offering'}
+              {t(create.isPending ? 'oCreating' : 'oCreate')}
             </Button>
           )}
           {!editing && create.error && (
             <p className="text-xs text-rose-400">
-              {(create.error as Error).message}
+              {t('tFormError')}
             </p>
           )}
           {editing && update.error && (
             <p className="text-xs text-rose-400">
-              {(update.error as Error).message}
+              {t('tFormError')}
             </p>
           )}
         </div>

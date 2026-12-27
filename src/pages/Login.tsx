@@ -105,7 +105,7 @@ export function Login() {
         <form onSubmit={submit} className="flex flex-col gap-3">
           {mode === 'forgot' && <p className="text-xs text-slate-400">{t('forgotIntro')}</p>}
           {mode === 'reset' && (
-            <p className="text-xs text-slate-400">{t('codeSent').replace('{email}', email)}</p>
+            <p className="text-xs text-slate-400">{t('codeSent', { email })}</p>
           )}
           {mode === 'register' && (
             <Field label={t('userName')}>

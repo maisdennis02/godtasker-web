@@ -2,8 +2,8 @@ import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { LOCALE_KEY, detectLocale } from './landing'
 import type { Locale } from './landing'
 
-// Copy for sign-in and the signed-in home (menu, dashboard, tasks). The other
-// signed-in pages are still English only.
+// Copy for sign-in and every signed-in page except the API console, which is a
+// developer tool in English. `{name}`-style gaps are filled by t(key, { name }).
 
 const en = {
   // sign-in
@@ -135,7 +135,6 @@ const en = {
   tDeleting: 'Deleting…',
   tNameOrEmail: 'Name or email',
   tDoneError: 'That didn’t finish. Try again.',
-  tNeedsPhoto: 'This task ends with a photo, and the website can’t attach one yet. Finish it in the Android app.',
   tNeedsPlace: 'You have to be at the task’s place to finish it. Use the app on your phone when you get there.',
   tSent: 'Sent',
   tReceived: 'Received',
@@ -163,6 +162,133 @@ const en = {
   tSending: 'Sending…',
   tSend: 'Send task',
   tFormError: 'That didn’t save. Check the fields and try again.',
+
+  // people
+  pSubtitle: 'Follow people, chat with them or send them a task.',
+  pOne: '1 person',
+  pMany: '{n} people',
+  pSearch: 'Search by name or email…',
+  pClear: 'Clear search',
+  pLoadError: 'Couldn’t load people. Try again in a moment.',
+  pNobody: 'No one else is here yet.',
+  pNoMatch: 'No one matches “{q}”.',
+  pView: 'View {name}’s profile',
+  pPoints: '{n} pts',
+  follow: 'Follow',
+  followingOn: 'Following ✓',
+  unfollow: 'Unfollow',
+  chat: 'Chat',
+  working: 'Working…',
+  pBack: '← Back to people',
+  pProfileError: 'Couldn’t load this profile. Try again in a moment.',
+  pBlocked: 'You’ve blocked this person. They’re hidden from your lists.',
+  pNoOfferings: '{name} has no offerings yet.',
+
+  // block and report
+  moreActions: 'More actions',
+  block: 'Block',
+  unblock: 'Unblock',
+  report: 'Report',
+  reported: 'Reported ✓',
+  blockTitle: 'Block {name}?',
+  blockBody: 'They’ll be hidden from your people and conversations. You can unblock them anytime.',
+  unblockTitle: 'Unblock {name}?',
+  unblockBody: 'They’ll show up in your lists again.',
+  reportTitle: 'Report {name}?',
+  reportBody: 'We’ll review this account. Use it for spam, abuse or inappropriate behavior.',
+
+  // shared
+  cancel: 'Cancel',
+  confirm: 'Confirm',
+  close: 'Close',
+  actionError: 'That didn’t work. Try again.',
+  time: 'Time',
+  clear: 'Clear',
+  pickDateTime: 'Pick date and time',
+
+  // offerings
+  oMine: 'My offerings',
+  oNew: 'New offering',
+  oLoadError: 'Couldn’t load your offerings.',
+  oEmpty: 'You have no offerings yet. Create one with + New offering.',
+  oBrowse: 'Browse and request',
+  oWhose: 'Whose offerings?',
+  oSelect: 'Select a person…',
+  oPick: 'Pick someone above to see what they offer.',
+  oNone: 'This person has no offerings.',
+  oRequested: 'Requested! A task was created and is now in your sent tasks.',
+  oEditTitle: 'Edit offering',
+  oCreateTitle: 'Create an offering',
+  oName: 'Name',
+  oCreating: 'Creating…',
+  oCreate: 'Create offering',
+  oDuration: 'Duration',
+  oDay: '1 day',
+  oDays: '{n} days',
+  oStepOne: '1 step',
+  oSteps: '{n} steps',
+  oBy: 'Offered by',
+  oPhoto: 'Photo as proof',
+  oRequired: 'Required',
+  oNotRequired: 'Not required',
+  oShown: 'Shown on profile',
+  yes: 'Yes',
+  no: 'No',
+  oFallback: 'Offering #{n}',
+  oRequest: 'Request',
+  oRequesting: 'Requesting…',
+  oEditing: 'Editing…',
+
+  // chat
+  cTitle: 'Conversations',
+  cBack: '← Conversations',
+  cEmail: 'Their email…',
+  cStart: 'Start conversation',
+  cSelf: 'You can’t start a conversation with yourself.',
+  cNoUser: 'No one here uses {email}.',
+  cEmpty: 'No conversations yet. Type someone’s email above to start.',
+  cFollowing: 'Following',
+  cPick: 'Select or start a conversation.',
+  cDelete: 'Delete conversation with {email}',
+  cDeleteTitle: 'Delete conversation?',
+  cDeleteBody: 'The conversation with {email} and all its messages will be deleted.',
+  cConnecting: 'connecting…',
+  cOpenError: 'Couldn’t open this conversation.',
+  cSendError: 'Your message wasn’t sent. Try again.',
+  cNoMessages: 'No messages yet. Say hello!',
+  cPlaceholder: 'Type a message…',
+  cSend: 'Send',
+
+  // profile
+  fSubtitle: 'Update your details and profile photo.',
+  fLoadError: 'Couldn’t load your profile. Try again in a moment.',
+  fChangePhoto: 'Change photo',
+  uploading: 'Uploading…',
+  fPhotoHint: 'JPG, PNG or GIF, up to 5 MB.',
+  fPhotoError: 'Couldn’t change the photo. Check its type and size.',
+  fDetails: 'Your details',
+  fFirst: 'First name',
+  fLast: 'Last name',
+  fEmail: 'Email (can’t be changed)',
+  fPhone: 'Phone number',
+  fBirth: 'Birth date',
+  fGender: 'Gender',
+  gFemale: 'female',
+  gMale: 'male',
+  gNonBinary: 'non-binary',
+  gOther: 'other',
+  gUndisclosed: 'prefer not to say',
+  fOccupation: 'Occupation',
+  fBio: 'Bio',
+  fBioHint: 'Tell people a bit about yourself…',
+  fSaved: 'Saved ✓',
+
+  // proof photo
+  tDonePhoto: 'Add photo and finish',
+  tPhotoError: 'The photo wasn’t sent. Try again or pick another one.',
+  tAwaiting: 'Awaiting approval',
+  tAwaitingBody: 'Finished and sent. Now {name} has to approve it.',
+  tProof: 'Photo sent as proof',
 }
 
 const pt: Record<keyof typeof en, string> = {
@@ -289,7 +415,6 @@ const pt: Record<keyof typeof en, string> = {
   tDeleting: 'Excluindo…',
   tNameOrEmail: 'Nome ou e-mail',
   tDoneError: 'Não deu para concluir. Tente de novo.',
-  tNeedsPhoto: 'Esta tarefa termina com uma foto, e o site ainda não permite anexar. Conclua no app para Android.',
   tNeedsPlace: 'É preciso estar no local da tarefa para concluir. Use o app no celular quando chegar lá.',
   tSent: 'Enviadas',
   tReceived: 'Recebidas',
@@ -317,10 +442,137 @@ const pt: Record<keyof typeof en, string> = {
   tSending: 'Enviando…',
   tSend: 'Mandar tarefa',
   tFormError: 'Não deu para salvar. Confira os campos e tente de novo.',
+
+  // people
+  pSubtitle: 'Siga pessoas, converse ou mande uma tarefa.',
+  pOne: '1 pessoa',
+  pMany: '{n} pessoas',
+  pSearch: 'Buscar por nome ou e-mail…',
+  pClear: 'Limpar busca',
+  pLoadError: 'Não deu para carregar as pessoas. Tente de novo em instantes.',
+  pNobody: 'Ainda não há mais ninguém aqui.',
+  pNoMatch: 'Ninguém encontrado para “{q}”.',
+  pView: 'Ver o perfil de {name}',
+  pPoints: '{n} pts',
+  follow: 'Seguir',
+  followingOn: 'Seguindo ✓',
+  unfollow: 'Deixar de seguir',
+  chat: 'Conversar',
+  working: 'Aguarde…',
+  pBack: '← Voltar para pessoas',
+  pProfileError: 'Não deu para carregar este perfil. Tente de novo em instantes.',
+  pBlocked: 'Você bloqueou esta pessoa. Ela não aparece nas suas listas.',
+  pNoOfferings: '{name} ainda não tem ofertas.',
+
+  // block and report
+  moreActions: 'Mais ações',
+  block: 'Bloquear',
+  unblock: 'Desbloquear',
+  report: 'Denunciar',
+  reported: 'Denunciado ✓',
+  blockTitle: 'Bloquear {name}?',
+  blockBody: 'Essa pessoa some das suas listas e conversas. Você pode desbloquear quando quiser.',
+  unblockTitle: 'Desbloquear {name}?',
+  unblockBody: 'Essa pessoa volta a aparecer nas suas listas.',
+  reportTitle: 'Denunciar {name}?',
+  reportBody: 'Vamos analisar esta conta. Use em caso de spam, abuso ou comportamento impróprio.',
+
+  // shared
+  cancel: 'Cancelar',
+  confirm: 'Confirmar',
+  close: 'Fechar',
+  actionError: 'Não deu certo. Tente de novo.',
+  time: 'Hora',
+  clear: 'Limpar',
+  pickDateTime: 'Escolha data e hora',
+
+  // offerings
+  oMine: 'Minhas ofertas',
+  oNew: 'Nova oferta',
+  oLoadError: 'Não deu para carregar suas ofertas.',
+  oEmpty: 'Você ainda não tem ofertas. Crie uma em + Nova oferta.',
+  oBrowse: 'Ver e pedir',
+  oWhose: 'Ofertas de quem?',
+  oSelect: 'Escolha uma pessoa…',
+  oPick: 'Escolha alguém acima para ver o que a pessoa oferece.',
+  oNone: 'Esta pessoa não tem ofertas.',
+  oRequested: 'Pedido feito! Uma tarefa foi criada e está em suas tarefas enviadas.',
+  oEditTitle: 'Editar oferta',
+  oCreateTitle: 'Criar uma oferta',
+  oName: 'Nome',
+  oCreating: 'Criando…',
+  oCreate: 'Criar oferta',
+  oDuration: 'Duração',
+  oDay: '1 dia',
+  oDays: '{n} dias',
+  oStepOne: '1 passo',
+  oSteps: '{n} passos',
+  oBy: 'Quem oferece',
+  oPhoto: 'Foto de comprovação',
+  oRequired: 'Obrigatória',
+  oNotRequired: 'Não precisa',
+  oShown: 'Aparece no perfil',
+  yes: 'Sim',
+  no: 'Não',
+  oFallback: 'Oferta nº {n}',
+  oRequest: 'Pedir',
+  oRequesting: 'Pedindo…',
+  oEditing: 'Editando…',
+
+  // chat
+  cTitle: 'Conversas',
+  cBack: '← Conversas',
+  cEmail: 'E-mail da pessoa…',
+  cStart: 'Iniciar conversa',
+  cSelf: 'Não dá para conversar com você mesmo.',
+  cNoUser: 'Ninguém aqui usa {email}.',
+  cEmpty: 'Nenhuma conversa ainda. Digite o e-mail de alguém acima para começar.',
+  cFollowing: 'Seguindo',
+  cPick: 'Escolha ou comece uma conversa.',
+  cDelete: 'Excluir conversa com {email}',
+  cDeleteTitle: 'Excluir conversa?',
+  cDeleteBody: 'A conversa com {email} e todas as mensagens serão excluídas.',
+  cConnecting: 'conectando…',
+  cOpenError: 'Não deu para abrir esta conversa.',
+  cSendError: 'Sua mensagem não foi enviada. Tente de novo.',
+  cNoMessages: 'Nenhuma mensagem ainda. Diga oi!',
+  cPlaceholder: 'Escreva uma mensagem…',
+  cSend: 'Enviar',
+
+  // profile
+  fSubtitle: 'Atualize seus dados e sua foto.',
+  fLoadError: 'Não deu para carregar seu perfil. Tente de novo em instantes.',
+  fChangePhoto: 'Trocar foto',
+  uploading: 'Enviando…',
+  fPhotoHint: 'JPG, PNG ou GIF de até 5 MB.',
+  fPhotoError: 'Não deu para trocar a foto. Confira o formato e o tamanho.',
+  fDetails: 'Seus dados',
+  fFirst: 'Nome',
+  fLast: 'Sobrenome',
+  fEmail: 'E-mail (não dá para trocar)',
+  fPhone: 'Telefone',
+  fBirth: 'Data de nascimento',
+  fGender: 'Gênero',
+  gFemale: 'feminino',
+  gMale: 'masculino',
+  gNonBinary: 'não binário',
+  gOther: 'outro',
+  gUndisclosed: 'prefiro não dizer',
+  fOccupation: 'Profissão',
+  fBio: 'Sobre você',
+  fBioHint: 'Conte um pouco sobre você…',
+  fSaved: 'Salvo ✓',
+
+  // proof photo
+  tDonePhoto: 'Anexar foto e concluir',
+  tPhotoError: 'A foto não foi enviada. Tente de novo ou escolha outra.',
+  tAwaiting: 'Aguardando aprovação',
+  tAwaitingBody: 'Concluída e enviada. Agora falta {name} aprovar.',
+  tProof: 'Foto enviada como comprovação',
 }
 
 export type AppKey = keyof typeof en
-export type AppT = (key: AppKey) => string
+export type AppT = (key: AppKey, vars?: Record<string, string | number>) => string
 
 const messages: Record<Locale, Record<AppKey, string>> = { en, pt }
 
@@ -340,7 +592,14 @@ function setLocale(locale: Locale) {
 
 export function useAppLocale() {
   const locale = useSyncExternalStore(subscribe, detectLocale)
-  const t = useCallback<AppT>(key => messages[locale][key], [locale])
+  const t = useCallback<AppT>(
+    (key, vars = {}) =>
+      Object.entries(vars).reduce(
+        (text, [name, value]) => text.split(`{${name}}`).join(String(value)),
+        messages[locale][key]
+      ),
+    [locale]
+  )
   return { locale, setLocale, t }
 }
 
