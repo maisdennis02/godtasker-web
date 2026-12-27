@@ -5,8 +5,8 @@ import { Link } from 'react-router-dom'
 import { useLandingLocale } from '../i18n/landing'
 import type { Locale, MessageKey } from '../i18n/landing'
 import {
-  BetaSteps,
   FadeImg,
+  GetApp,
   LangToggle,
   PhoneFrame,
   Wordmark,
@@ -162,7 +162,7 @@ const ICONS = {
 function StatusPill({ t }: { t: T }) {
   return (
     <a
-      href="#beta"
+      href="#app"
       className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300 transition duration-200 hover:border-emerald-400 hover:bg-emerald-500/15"
     >
       <span className="relative flex h-2 w-2">
@@ -472,7 +472,7 @@ export function Landing() {
             <NavLink href="#how">{t('navHow')}</NavLink>
             <NavLink href="#features">{t('navFeatures')}</NavLink>
             <NavLink href="#use-cases">{t('navUseCases')}</NavLink>
-            <NavLink href="#beta">{t('navBeta')}</NavLink>
+            <NavLink href="#app">{t('navApp')}</NavLink>
           </nav>
           <div className="flex items-center gap-3">
             <LangToggle locale={locale} setLocale={setLocale} />
@@ -485,7 +485,7 @@ export function Landing() {
               >
                 {t('navLogIn')}
               </Link>
-              <a href="#beta" className={`${PRIMARY_BTN} px-3 py-1.5 text-sm shadow-md`}>
+              <a href="#app" className={`${PRIMARY_BTN} px-3 py-1.5 text-sm shadow-md`}>
                 {t('navSignUp')}
               </a>
             </div>
@@ -523,7 +523,7 @@ export function Landing() {
                 className="animate-enter mt-8 flex flex-wrap items-center gap-4"
                 style={{ animationDelay: '0.3s' }}
               >
-                <a href="#beta" className={`${PRIMARY_BTN} px-6 py-3 text-base`}>
+                <a href="#app" className={`${PRIMARY_BTN} px-6 py-3 text-base`}>
                   {t('heroCta')}
                 </a>
                 <Link
@@ -599,9 +599,9 @@ export function Landing() {
           </Reveal>
         </section>
 
-        {/* beta — the closed-testing steps, right on the page */}
+        {/* get the app */}
         <section
-          id="beta"
+          id="app"
           className="scroll-mt-20 border-y border-slate-800/60 bg-slate-950/60 py-16"
         >
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -610,14 +610,14 @@ export function Landing() {
                 <StatusPill t={t} />
               </div>
               <h2 className="mt-4 text-center text-3xl font-bold tracking-tight text-white">
-                {t('betaTitle')}
+                {t('appTitle')}
               </h2>
               <p className="mx-auto mt-2 max-w-2xl text-center text-slate-400">
-                {t('betaSubtitle')}
+                {t('appSubtitle')}
               </p>
             </Reveal>
             <Reveal className="mt-12">
-              <BetaSteps t={t} />
+              <GetApp t={t} />
             </Reveal>
           </div>
         </section>
@@ -661,7 +661,7 @@ export function Landing() {
               {t('ctaTitle')}
             </h2>
             <p className="relative mx-auto mt-3 max-w-xl text-slate-400">{t('ctaBody')}</p>
-            <a href="#beta" className={`${PRIMARY_BTN} relative mt-8 px-8 py-3 text-base`}>
+            <a href="#app" className={`${PRIMARY_BTN} relative mt-8 px-8 py-3 text-base`}>
               {t('ctaButton')}
             </a>
           </Reveal>

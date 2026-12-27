@@ -1,11 +1,10 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useLandingLocale } from '../i18n/landing'
-import { BetaSteps, LangToggle, Wordmark } from '../components/landing-shared'
+import { GetApp, LangToggle, Wordmark } from '../components/landing-shared'
 
-// Standalone closed-testing page: the "link in bio" target for reels and the
-// URL we hand to anyone who wants to try the Android beta. Same steps as the
-// #beta section on the landing page.
+// Standalone "get the app" page. The address dates from the closed beta and is
+// kept because reels, bios and posts still link to it.
 export function Beta() {
   const { locale, setLocale, t, switching } = useLandingLocale()
 
@@ -13,7 +12,7 @@ export function Beta() {
     const prevLang = document.documentElement.lang
     const prevTitle = document.title
     document.documentElement.lang = locale === 'pt' ? 'pt-BR' : 'en'
-    document.title = `${t('betaTitle')} — LalaTask`
+    document.title = `${t('appTitle')} — LalaTask`
     return () => {
       document.documentElement.lang = prevLang
       document.title = prevTitle
@@ -36,15 +35,15 @@ export function Beta() {
           {t('statusPill')}
         </span>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          {t('betaTitle')}
+          {t('appTitle')}
         </h1>
-        <p className="mt-3 max-w-2xl text-lg text-slate-400">{t('betaSubtitle')}</p>
+        <p className="mt-3 max-w-2xl text-lg text-slate-400">{t('appSubtitle')}</p>
         <div className="mt-10">
-          <BetaSteps t={t} />
+          <GetApp t={t} />
         </div>
         <p className="mt-12 text-sm">
           <Link to="/" className="text-indigo-400 hover:text-indigo-300">
-            ← {t('betaBack')}
+            ← {t('appBack')}
           </Link>
         </p>
       </main>

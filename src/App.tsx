@@ -58,7 +58,7 @@ export default function App() {
         <Route path="/terms" element={<Terms />} />
         {/* Public account-deletion page — Google Play requires this URL in the listing. */}
         <Route path="/delete-account" element={<DeleteAccount />} />
-        {/* Public closed-testing steps — the link-in-bio target while the Android beta runs. */}
+        {/* Public "get the app" page; the address dates from the closed beta. */}
         <Route path="/beta" element={<Beta />} />
         {/* Public missions by link: create at /missao, open/tick at /m/:token. No account. */}
         <Route path="/missao" element={<MissionCreate />} />

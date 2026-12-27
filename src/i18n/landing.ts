@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-// Minimal i18n for the public landing + beta pages. The app itself stays
-// English for now; if app-wide i18n lands later, add dictionaries here — the
-// mechanism (typed keys + hook) already scales.
+// Minimal i18n for the public landing + /beta pages. Sign-in and the
+// signed-in home have their own dictionary in app.ts.
 
 export type Locale = 'en' | 'pt'
 
@@ -11,16 +10,16 @@ const en = {
   navHow: 'How it works',
   navFeatures: 'Features',
   navUseCases: 'Use cases',
-  navBeta: 'Beta',
+  navApp: 'Get the app',
   navLogIn: 'Log in',
-  navSignUp: 'Join the beta',
+  navSignUp: 'Start free',
 
   // hero
-  statusPill: 'Open beta on Android · Google Play',
+  statusPill: 'Available on Google Play',
   heroTitle: 'Send a task, not a message.',
   heroSubtitle:
     'Checklist, deadline, photo proof and approval — the task lands on the other person’s phone and you follow it live.',
-  heroCta: 'Test it on Android',
+  heroCta: 'Get it on Android',
   heroSecondary: 'Use it in the browser',
   heroNote: 'Free · no ads · English & Portuguese · iOS coming later',
   shotSentAlt: 'Sent tasks: your task, not started yet, with its 5-item checklist',
@@ -66,23 +65,17 @@ const en = {
   featOfferBody:
     'Publish services with price, duration, dates and seats; a request becomes a task automatically.',
 
-  // beta
-  betaTitle: 'Test the beta on Android',
-  betaSubtitle:
-    'We’re in Google Play’s closed testing. Three steps, about a minute — and the app needs to stay installed for 14 days (you don’t have to open it every day).',
-  betaStep1Title: 'Join the tester group',
-  betaStep1Body: 'A Google Group. Joining only tells Google Play you’re a tester.',
-  betaStep1Cta: 'Join the group',
-  betaStep2Title: 'Accept the tester invite',
-  betaStep2Body: 'Use the same Google account you joined the group with.',
-  betaStep2Cta: 'Become a tester',
-  betaStep3Title: 'Install from the Play Store',
-  betaStep3Body: 'It shows up like any other app. Updates arrive automatically.',
-  betaStep3Cta: 'Install LalaTask',
-  betaNote: 'Step 1 comes first — otherwise step 2 says the app isn’t available.',
-  betaIphone: 'On an iPhone? Use LalaTask in the browser until the iOS version ships.',
-  betaFeedback: 'Something confusing or broken? We’d rather hear it:',
-  betaBack: 'Back to lalatask.com',
+  // get the app
+  appTitle: 'Get LalaTask',
+  appSubtitle: 'Install the Android app, or open LalaTask in any browser. It’s the same account.',
+  appAndroidTitle: 'On Android',
+  appAndroidBody: 'You get a notification when a task arrives, and take photos right inside the task.',
+  appAndroidCta: 'Get it on Google Play',
+  appWebTitle: 'On iPhone or computer',
+  appWebBody: 'Use it in the browser, nothing to install. The iPhone app is on its way.',
+  appWebCta: 'Open in the browser',
+  appFeedback: 'Something confusing or broken? We’d rather hear it:',
+  appBack: 'Back to lalatask.com',
 
   // use cases
   useCasesTitle: 'Where it fits',
@@ -102,9 +95,9 @@ const en = {
   sectorFitnessBody: 'Weekly plans as checklists, points for consistency, chat for form checks.',
 
   // CTA band
-  ctaTitle: 'Help launch LalaTask',
-  ctaBody: 'Every tester counts toward leaving the beta. It takes a minute.',
-  ctaButton: 'I want to test it',
+  ctaTitle: 'Send your first task today',
+  ctaBody: 'Free, no ads. It takes a minute.',
+  ctaButton: 'Start free',
 
   // footer
   footerTagline: 'send a task, not a message',
@@ -118,15 +111,15 @@ const pt: Record<keyof typeof en, string> = {
   navHow: 'Como funciona',
   navFeatures: 'Recursos',
   navUseCases: 'Casos de uso',
-  navBeta: 'Beta',
+  navApp: 'Baixar',
   navLogIn: 'Entrar',
-  navSignUp: 'Quero testar',
+  navSignUp: 'Começar grátis',
 
-  statusPill: 'Beta aberto no Android · Google Play',
+  statusPill: 'Disponível no Google Play',
   heroTitle: 'Mande uma tarefa, não uma mensagem.',
   heroSubtitle:
     'Checklist, prazo, foto de comprovação e aprovação — a tarefa chega no celular da outra pessoa e você acompanha em tempo real.',
-  heroCta: 'Quero testar no Android',
+  heroCta: 'Baixar no Android',
   heroSecondary: 'Usar no navegador',
   heroNote: 'Grátis · sem anúncios · em português e inglês · iOS mais pra frente',
   shotSentAlt: 'Tarefas enviadas: sua tarefa ainda por fazer, com o checklist de 5 itens',
@@ -170,22 +163,16 @@ const pt: Record<keyof typeof en, string> = {
   featOfferBody:
     'Publique serviços com preço, duração, datas e vagas; o pedido vira tarefa automaticamente.',
 
-  betaTitle: 'Teste a versão beta no Android',
-  betaSubtitle:
-    'Estamos no teste fechado do Google Play. São 3 passos, uns 60 segundos — e o app precisa ficar instalado por 14 dias (não precisa abrir todo dia).',
-  betaStep1Title: 'Entre no grupo de testadores',
-  betaStep1Body: 'É um Grupo do Google. Entrar só avisa a Play Store que você é testador.',
-  betaStep1Cta: 'Entrar no grupo',
-  betaStep2Title: 'Aceite o convite de testador',
-  betaStep2Body: 'Use a mesma conta Google com que entrou no grupo.',
-  betaStep2Cta: 'Virar testador',
-  betaStep3Title: 'Instale pela Play Store',
-  betaStep3Body: 'Aparece como qualquer outro app. As atualizações chegam sozinhas.',
-  betaStep3Cta: 'Instalar o LalaTask',
-  betaNote: 'O passo 1 vem primeiro — senão o passo 2 diz que o app não está disponível.',
-  betaIphone: 'Tem iPhone? Use o LalaTask pelo navegador enquanto a versão iOS não sai.',
-  betaFeedback: 'Achou algo confuso ou quebrado? A gente prefere saber:',
-  betaBack: 'Voltar para lalatask.com',
+  appTitle: 'Comece a usar o LalaTask',
+  appSubtitle: 'Instale o app no Android ou abra o LalaTask em qualquer navegador. A conta é a mesma.',
+  appAndroidTitle: 'No Android',
+  appAndroidBody: 'Você é avisado quando chega uma tarefa e tira as fotos dentro dela.',
+  appAndroidCta: 'Baixar no Google Play',
+  appWebTitle: 'No iPhone ou no computador',
+  appWebBody: 'Use pelo navegador, sem instalar nada. O app para iPhone está a caminho.',
+  appWebCta: 'Abrir no navegador',
+  appFeedback: 'Achou algo confuso ou quebrado? A gente prefere saber:',
+  appBack: 'Voltar para lalatask.com',
 
   useCasesTitle: 'Onde ele se encaixa',
   useCasesSubtitle: 'Seis jeitos de usar o LalaTask.',
@@ -203,9 +190,9 @@ const pt: Record<keyof typeof en, string> = {
   sectorFitnessTitle: 'Treino e coaching',
   sectorFitnessBody: 'Planos semanais como checklist, pontos pela constância, chat para conferir a execução.',
 
-  ctaTitle: 'Ajude a lançar o LalaTask',
-  ctaBody: 'Cada testador conta para sair do beta. Leva um minuto.',
-  ctaButton: 'Quero testar',
+  ctaTitle: 'Mande sua primeira tarefa hoje',
+  ctaBody: 'Grátis e sem anúncios. Leva um minuto.',
+  ctaButton: 'Começar grátis',
 
   footerTagline: 'mande uma tarefa, não uma mensagem',
   footerPrivacy: 'Privacidade',
