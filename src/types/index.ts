@@ -42,6 +42,8 @@ export interface Task {
   id: number
   confirm_photo?: boolean
   location_required?: boolean | null
+  approval_requested_at?: string | null
+  signature?: FileRef | null
   name?: string
   description?: string
   status?: unknown

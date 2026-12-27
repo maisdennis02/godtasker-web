@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
+import { useAppLocale } from '../i18n/app'
 import { BLOCKS_KEY } from '../lib/blocks'
 import { ConfirmDialog } from './ConfirmDialog'
 import type { User } from '../types'
@@ -52,6 +53,7 @@ export function UserActionsMenu({
   className?: string
 }) {
   const { user } = useAuth()
+  const { t } = useAppLocale()
   const qc = useQueryClient()
   const [open, setOpen] = useState(false)
   const [confirming, setConfirming] = useState<Confirming>(null)
@@ -124,7 +126,7 @@ export function UserActionsMenu({
     <div ref={wrapRef} className={`relative ${className}`}>
       <button
         type="button"
-        aria-label="More actions"
+        aria-label={t('moreActions')}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
@@ -145,7 +147,7 @@ export function UserActionsMenu({
                 setConfirming('unblock')
               }}
             >
-              Unblock
+              {t('unblock')}
             </MenuItem>
           ) : (
             <MenuItem
@@ -154,12 +156,12 @@ export function UserActionsMenu({
                 setConfirming('block')
               }}
             >
-              Block
+              {t('block')}
             </MenuItem>
           )}
           {alreadyReported ? (
             <span className="block px-3 py-1.5 text-sm text-slate-600">
-              Reported ✓
+              {t('reported')}
             </span>
           ) : (
             <MenuItem
@@ -169,7 +171,7 @@ export function UserActionsMenu({
                 setConfirming('report')
               }}
             >
-              Report
+              {t('report')}
             </MenuItem>
           )}
         </div>
@@ -177,33 +179,33 @@ export function UserActionsMenu({
 
       <ConfirmDialog
         open={confirming === 'block'}
-        title={`Block ${name}?`}
-        message="They'll be hidden from your People list and conversations. You can unblock them anytime."
-        confirmLabel="Block"
+        title={t('blockTitle', { name })}
+        message={t('blockBody')}
+        confirmLabel={t('block')}
         tone="danger"
         pending={block.isPending}
-        error={block.error ? (block.error as Error).message : undefined}
+        error={block.error ? t('actionError') : undefined}
         onConfirm={() => block.mutate()}
         onCancel={() => setConfirming(null)}
       />
       <ConfirmDialog
         open={confirming === 'unblock'}
-        title={`Unblock ${name}?`}
-        message="They'll show up in your lists again."
-        confirmLabel="Unblock"
+        title={t('unblockTitle', { name })}
+        message={t('unblockBody')}
+        confirmLabel={t('unblock')}
         pending={unblock.isPending}
-        error={unblock.error ? (unblock.error as Error).message : undefined}
+        error={unblock.error ? t('actionError') : undefined}
         onConfirm={() => unblock.mutate()}
         onCancel={() => setConfirming(null)}
       />
       <ConfirmDialog
         open={confirming === 'report'}
-        title={`Report ${name}?`}
-        message="This flags the account for moderator review. Use it for spam, abuse, or inappropriate behavior."
-        confirmLabel="Report"
+        title={t('reportTitle', { name })}
+        message={t('reportBody')}
+        confirmLabel={t('report')}
         tone="danger"
         pending={report.isPending}
-        error={report.error ? (report.error as Error).message : undefined}
+        error={report.error ? t('actionError') : undefined}
         onConfirm={() => report.mutate()}
         onCancel={() => setConfirming(null)}
       />

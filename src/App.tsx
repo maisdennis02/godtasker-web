@@ -42,7 +42,7 @@ function RequireAuth({ children }: { children: ReactNode }) {
 function PageFallback() {
   return (
     <div className="flex h-full items-center justify-center p-12 text-sm text-slate-400">
-      Loading…
+      …
     </div>
   )
 }

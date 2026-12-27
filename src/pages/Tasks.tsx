@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/api'
+import { uploadProofPhoto } from '../lib/proofPhoto'
 import { useAuth } from '../auth/AuthContext'
 import { useAppLocale } from '../i18n/app'
 import type { AppKey } from '../i18n/app'
@@ -94,6 +95,8 @@ function TaskDetails({ task }: { task: Task }) {
     ? 'tCanceled'
     : task.end_date
     ? 'tCompleted'
+    : task.approval_requested_at
+    ? 'tAwaiting'
     : task.initiated_at
     ? 'inProgress'
     : 'tPending'
@@ -158,7 +161,7 @@ function TaskCard({
   task: Task
   tab: Tab
   onStart?: () => void
-  onDone?: () => void
+  onDone?: (photo?: File) => void
   onEdit?: () => void
   onDelete?: () => void
   onToggleSubtask?: (index: number) => void
@@ -177,11 +180,14 @@ function TaskCard({
   const inProgress = !!task.initiated_at && !task.end_date && !task.canceled_at
   const notStarted = !task.initiated_at && !task.end_date && !task.canceled_at
   const showActions = tab === 'received'
+  // Finished by the assignee, waiting for the requester's OK.
+  const awaiting = !!task.approval_requested_at && !task.end_date && !task.canceled_at
   const stats = subtaskStats(task.sub_task_list)
   // The assignee ticks off subtasks on an open received task; the requester only watches.
-  const editable = tab === 'received' && !task.end_date && !task.canceled_at
+  const editable = tab === 'received' && !awaiting && !task.end_date && !task.canceled_at
   const { t } = useAppLocale()
   const [expanded, setExpanded] = useState(defaultOpen)
+  const photoInput = useRef<HTMLInputElement>(null)
 
   return (
     <div>
@@ -203,7 +209,7 @@ function TaskCard({
         </span>
         {inProgress && (
           <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[11px] font-medium text-indigo-300">
-            {t('inProgress')}
+            {t(awaiting ? 'tAwaiting' : 'inProgress')}
           </span>
         )}
         {due && (
@@ -252,9 +258,25 @@ function TaskCard({
             />
           )}
 
-          {showActions && (
+          {task.signature?.url && (
+            <a href={task.signature.url} target="_blank" rel="noreferrer" className="mt-2 block">
+              <img
+                src={task.signature.url}
+                alt={t('tProof')}
+                className="max-h-56 rounded-md border border-slate-700"
+              />
+            </a>
+          )}
+
+          {awaiting && (
+            <p className="mt-2 text-xs text-amber-200">
+              {tab === 'received' ? t('tAwaitingBody', { name: peer }) : t('tAwaiting')}
+            </p>
+          )}
+
+          {showActions && !awaiting && (
             <>
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {!task.initiated_at && (
                   <Button
                     className="min-w-24 bg-slate-700 hover:bg-slate-600"
@@ -264,28 +286,36 @@ function TaskCard({
                     {t(pending === 'start' ? 'tStarting' : 'tStartBtn')}
                   </Button>
                 )}
+                <input
+                  ref={photoInput}
+                  type="file"
+                  // Naming the types makes an iPhone hand over JPEG instead of HEIC.
+                  accept="image/jpeg,image/png"
+                  onChange={e => {
+                    const file = e.target.files?.[0]
+                    // Reset so picking the same file again still fires onChange.
+                    e.target.value = ''
+                    if (file) onDone?.(file)
+                  }}
+                  className="hidden"
+                />
                 <Button
                   className="min-w-24 bg-emerald-600 hover:bg-emerald-500"
-                  onClick={onDone}
-                  disabled={
-                    !!pending ||
-                    !stats.allDone ||
-                    !!task.confirm_photo ||
-                    !!task.location_required
-                  }
-                  title={
-                    stats.allDone
-                      ? undefined
-                      : t('tGate')
-                  }
+                  onClick={() => (task.confirm_photo ? photoInput.current?.click() : onDone?.())}
+                  disabled={!!pending || !stats.allDone || !!task.location_required}
+                  title={stats.allDone ? undefined : t('tGate')}
                 >
-                  {t(pending === 'done' ? 'tFinishing' : 'tDone')}
+                  {t(
+                    pending === 'done'
+                      ? 'tFinishing'
+                      : task.confirm_photo
+                        ? 'tDonePhoto'
+                        : 'tDone'
+                  )}
                 </Button>
               </div>
-              {(task.confirm_photo || task.location_required) && (
-                <p className="mt-2 text-xs text-amber-200">
-                  {t(task.confirm_photo ? 'tNeedsPhoto' : 'tNeedsPlace')}
-                </p>
+              {task.location_required && (
+                <p className="mt-2 text-xs text-amber-200">{t('tNeedsPlace')}</p>
               )}
               {!stats.allDone && (
                 <p className="mt-1.5 text-[11px] text-slate-500">
@@ -293,7 +323,9 @@ function TaskCard({
                 </p>
               )}
               {doneError && (
-                <p className="mt-1.5 text-[11px] text-rose-400">{doneError}</p>
+                <p role="alert" className="mt-1.5 text-xs text-rose-400">
+                  {doneError}
+                </p>
               )}
             </>
           )}
@@ -503,10 +535,12 @@ export function Tasks() {
   // Done = confirm the task; the server stamps end_date and it leaves the open list.
   // The server rejects this with 400 until every subtask is complete.
   const doneTask = useMutation({
-    mutationFn: async (task: Task) => {
+    mutationFn: async ({ task, photo }: { task: Task; photo?: File }) => {
       setPending({ id: task.id, action: 'done' })
       setDoneError(null)
+      const signature_id = photo ? await uploadProofPhoto(photo) : undefined
       await api.put(`/tasks/confirm/${task.id}`, {
+        signature_id,
         messageTitle: 'Task completed',
         messageMessage: `"${task.name ?? `task #${task.id}`}" was marked done`,
       })
@@ -515,7 +549,8 @@ export function Tasks() {
       qc.invalidateQueries({ queryKey: ['tasks'] })
       qc.invalidateQueries({ queryKey: ['dashboard'] })
     },
-    onError: (_err, task) => setDoneError({ id: task.id, message: t('tDoneError') }),
+    onError: (_err, { task, photo }) =>
+      setDoneError({ id: task.id, message: t(photo ? 'tPhotoError' : 'tDoneError') }),
     onSettled: () => setPending(null),
   })
 
@@ -714,7 +749,7 @@ export function Tasks() {
               // A single received task (the welcome one) shows its Start button right away.
               defaultOpen={tab === 'received' && tasks.length === 1}
               onStart={() => startTask.mutate(task)}
-              onDone={() => doneTask.mutate(task)}
+              onDone={photo => doneTask.mutate({ task, photo })}
               onEdit={tab === 'sent' ? () => startEdit(task) : undefined}
               onDelete={tab === 'sent' ? () => deleteTask.mutate(task) : undefined}
               onToggleSubtask={index => toggleSubtask.mutate({ task, index })}

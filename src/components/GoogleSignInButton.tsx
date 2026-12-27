@@ -79,5 +79,13 @@ export function GoogleSignInButton({
   }, [text])
 
   if (!CLIENT_ID) return null
-  return <div ref={host} className="flex min-h-10 w-full justify-center" />
+  // Google's frame is a light page; under our dark color-scheme the browser
+  // paints a white box behind it unless the schemes match.
+  return (
+    <div
+      ref={host}
+      className="flex min-h-10 w-full justify-center"
+      style={{ colorScheme: 'light' }}
+    />
+  )
 }

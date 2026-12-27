@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Button, DetailRow } from './ui'
+import { useAppLocale } from '../i18n/app'
 import type { Offering } from '../types'
 
 // The full set of offering fields, shown when a card is expanded.
 function OfferingDetails({ offering }: { offering: Offering }) {
+  const { t } = useAppLocale()
   const creator = offering.creator
   const creatorLabel = creator
     ? creator.user_name ||
@@ -14,47 +16,46 @@ function OfferingDetails({ offering }: { offering: Offering }) {
   return (
     <div className="space-y-1 border-t border-slate-800 pt-2 text-xs">
       <DetailRow
-        label="Price"
+        label={t('tPrice')}
         value={offering.price != null ? `$${offering.price}` : null}
       />
       <DetailRow
-        label="Tenure"
+        label={t('oDuration')}
         value={
           offering.tenure != null && offering.tenure > 0
-            ? `${offering.tenure} day${offering.tenure === 1 ? '' : 's'}`
+            ? offering.tenure === 1 ? t('oDay') : t('oDays', { n: offering.tenure })
             : null
         }
       />
-      <DetailRow label="Creator" value={creatorLabel} />
+      <DetailRow label={t('oBy')} value={creatorLabel} />
       <DetailRow
-        label="Photo confirmation"
+        label={t('oPhoto')}
         value={
           offering.confirm_photo_option != null
             ? offering.confirm_photo_option > 0
-              ? 'Required'
-              : 'Not required'
+              ? t('oRequired')
+              : t('oNotRequired')
             : null
         }
       />
       <DetailRow
-        label="Shown in profile"
+        label={t('oShown')}
         value={
           offering.display_in_profile != null
             ? offering.display_in_profile
-              ? 'Yes'
-              : 'No'
+              ? t('yes')
+              : t('no')
             : null
         }
       />
-      <DetailRow label="Offering ID" value={`#${offering.id}`} />
       {Array.isArray(offering.sub_task_list) && offering.sub_task_list.length > 0 && (
         <div className="border-t border-slate-800 pt-2">
-          <p className="mb-1 text-slate-500">Subtasks</p>
+          <p className="mb-1 text-slate-500">{t('tSubtasks')}</p>
           <ul className="space-y-1">
             {offering.sub_task_list.map((s, i) => (
               <li key={s.id ?? i} className="flex gap-2 text-slate-300">
                 <span className="text-slate-600">{i + 1}.</span>
-                <span>{s.description || `Item ${i + 1}`}</span>
+                <span>{s.description || `${t('tItem')} ${i + 1}`}</span>
               </li>
             ))}
           </ul>
@@ -83,6 +84,7 @@ export function OfferingCard({
   onDelete?: () => void
   deleting?: boolean
 }) {
+  const { t } = useAppLocale()
   const [expanded, setExpanded] = useState(false)
 
   const steps = Array.isArray(offering.sub_task_list)
@@ -99,7 +101,7 @@ export function OfferingCard({
       >
         <div className="flex items-start justify-between gap-2">
           <p className="min-w-0 text-sm font-medium text-slate-100">
-            {offering.name || `Offering #${offering.id}`}
+            {offering.name || t('oFallback', { n: offering.id })}
           </p>
           <div className="flex shrink-0 items-center gap-1.5">
             {offering.price != null && (
@@ -128,12 +130,12 @@ export function OfferingCard({
           <p className="flex gap-3 text-xs text-slate-500">
             {offering.tenure != null && offering.tenure > 0 && (
               <span>
-                {offering.tenure} day{offering.tenure === 1 ? '' : 's'}
+                {offering.tenure === 1 ? t('oDay') : t('oDays', { n: offering.tenure })}
               </span>
             )}
             {steps > 0 && (
               <span>
-                {steps} step{steps === 1 ? '' : 's'}
+                {steps === 1 ? t('oStepOne') : t('oSteps', { n: steps })}
               </span>
             )}
           </p>
@@ -144,7 +146,7 @@ export function OfferingCard({
 
       {onRequest && (
         <Button className="mt-1 w-full" onClick={onRequest} disabled={requesting}>
-          {requesting ? 'Requesting…' : 'Request'}
+          {t(requesting ? 'oRequesting' : 'oRequest')}
         </Button>
       )}
 
@@ -159,7 +161,7 @@ export function OfferingCard({
               }`}
               onClick={onEdit}
             >
-              {editing ? 'Editing…' : 'Edit'}
+              {t(editing ? 'oEditing' : 'tEdit')}
             </button>
           )}
           {onDelete && (
@@ -168,7 +170,7 @@ export function OfferingCard({
               onClick={onDelete}
               disabled={deleting}
             >
-              {deleting ? 'Deleting…' : 'Delete'}
+              {t(deleting ? 'tDeleting' : 'tDelete')}
             </button>
           )}
         </div>

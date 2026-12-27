@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useAppLocale } from '../i18n/app'
 
 // Lightweight modal for confirming an irreversible-ish action. Backdrop click
 // or Cancel dismisses; the confirm button reflects pending/error state.
@@ -6,8 +7,8 @@ export function ConfirmDialog({
   open,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   tone = 'default',
   pending = false,
   error,
@@ -25,6 +26,7 @@ export function ConfirmDialog({
   onConfirm: () => void
   onCancel: () => void
 }) {
+  const { t } = useAppLocale()
   if (!open) return null
   return (
     <div
@@ -49,7 +51,7 @@ export function ConfirmDialog({
             disabled={pending}
             className="rounded-md border border-slate-700 px-3 py-1.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 disabled:opacity-50"
           >
-            {cancelLabel}
+            {cancelLabel ?? t('cancel')}
           </button>
           <button
             type="button"
@@ -61,7 +63,7 @@ export function ConfirmDialog({
                 : 'bg-indigo-600 hover:bg-indigo-500'
             }`}
           >
-            {pending ? 'Working…' : confirmLabel}
+            {pending ? t('working') : (confirmLabel ?? t('confirm'))}
           </button>
         </div>
       </div>

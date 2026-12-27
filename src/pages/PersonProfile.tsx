@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
+import { useAppLocale } from '../i18n/app'
 import { BLOCKS_KEY, useBlockedEmails } from '../lib/blocks'
 import { Button, Card } from '../components/ui'
 import { UserActionsMenu } from '../components/UserActionsMenu'
@@ -36,6 +37,7 @@ export function PersonProfile() {
   const { id } = useParams()
   const personId = Number(id)
   const { user } = useAuth()
+  const { t } = useAppLocale()
   const qc = useQueryClient()
   const navigate = useNavigate()
   const [requestingId, setRequestingId] = useState<number | null>(null)
@@ -125,7 +127,7 @@ export function PersonProfile() {
         onClick={() => navigate('/people')}
         className="mb-3 text-sm text-slate-400 transition hover:text-slate-200"
       >
-        ← Back to people
+        {t('pBack')}
       </button>
 
       {personQ.isLoading && (
@@ -134,7 +136,7 @@ export function PersonProfile() {
 
       {personQ.error && (
         <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300">
-          Failed to load this profile. Make sure the server is running.
+          {t('pProfileError')}
         </div>
       )}
 
@@ -156,7 +158,7 @@ export function PersonProfile() {
                   <div className="flex shrink-0 items-center gap-2">
                     {typeof person.points === 'number' && (
                       <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] font-medium text-amber-300">
-                        {person.points} pts
+                        {t('pPoints', { n: person.points })}
                       </span>
                     )}
                     {!blocked && (
@@ -177,12 +179,12 @@ export function PersonProfile() {
                       className="group inline-flex items-center justify-center rounded-md bg-emerald-600/20 px-3 py-1.5 text-sm font-medium text-emerald-300 transition hover:bg-rose-600/20 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {followPending ? (
-                        'Working…'
+                        t('working')
                       ) : (
                         <>
-                          <span className="group-hover:hidden">Following ✓</span>
+                          <span className="group-hover:hidden">{t('followingOn')}</span>
                           <span className="hidden group-hover:inline">
-                            Unfollow
+                            {t('unfollow')}
                           </span>
                         </>
                       )}
@@ -193,7 +195,7 @@ export function PersonProfile() {
                       onClick={() => toggleFollow.mutate()}
                       disabled={followPending}
                     >
-                      {followPending ? 'Following…' : 'Follow'}
+                      {t(followPending ? 'working' : 'follow')}
                     </Button>
                   )}
                   <Button
@@ -201,7 +203,7 @@ export function PersonProfile() {
                       navigate(`/chat?peer=${encodeURIComponent(person.email)}`)
                     }
                   >
-                    Chat
+                    {t('chat')}
                   </Button>
                 </div>
               </div>
@@ -210,7 +212,7 @@ export function PersonProfile() {
             {blocked && (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300">
                 <span>
-                  You’ve blocked this person. They’re hidden from your lists.
+                  {t('pBlocked')}
                 </span>
                 <button
                   type="button"
@@ -218,7 +220,7 @@ export function PersonProfile() {
                   disabled={unblock.isPending}
                   className="rounded-md border border-rose-500/40 px-3 py-1 text-xs font-medium text-rose-200 transition hover:bg-rose-500/20 disabled:opacity-50"
                 >
-                  {unblock.isPending ? 'Unblocking…' : 'Unblock'}
+                  {t(unblock.isPending ? 'working' : 'unblock')}
                 </button>
               </div>
             )}
@@ -264,7 +266,7 @@ export function PersonProfile() {
           {!blocked && (
           <div>
             <h3 className="mb-2 text-sm font-semibold text-slate-200">
-              Offerings
+              {t('navOfferings')}
             </h3>
             {offeringsQ.isLoading && <OfferingsSkeleton />}
             {offerings.length > 0 && (
@@ -281,17 +283,17 @@ export function PersonProfile() {
             )}
             {offeringsQ.data && offerings.length === 0 && (
               <div className="rounded-lg border border-dashed border-slate-800 p-6 text-center text-sm text-slate-400">
-                {displayName(person)} has no offerings yet.
+                {t('pNoOfferings', { name: displayName(person) })}
               </div>
             )}
             {request.isSuccess && (
               <p className="mt-2 text-sm text-emerald-400">
-                Requested — a task was created and now appears in your Sent tasks.
+                {t('oRequested')}
               </p>
             )}
             {request.error && (
               <p className="mt-2 text-sm text-rose-400">
-                {(request.error as Error).message}
+                {t('actionError')}
               </p>
             )}
           </div>

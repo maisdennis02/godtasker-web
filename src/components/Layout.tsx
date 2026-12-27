@@ -86,7 +86,7 @@ export function Layout() {
       <main className="min-h-0 flex-1 overflow-auto p-4">
         {/* Boundary here so lazy pages load without blanking the sidebar. */}
         <Suspense
-          fallback={<div className="p-12 text-sm text-slate-400">Loading…</div>}
+          fallback={<div className="p-12 text-sm text-slate-400">…</div>}
         >
           <Outlet />
         </Suspense>

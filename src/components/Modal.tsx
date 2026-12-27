@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { ReactNode } from 'react'
+import { useAppLocale } from '../i18n/app'
 
 // General-purpose dialog for forms (create/edit task, offering…). Same
 // overlay pattern as ConfirmDialog, which stays specialized (pending/error/
@@ -17,6 +18,7 @@ export function Modal({
   children: ReactNode
   footer?: ReactNode
 }) {
+  const { t } = useAppLocale()
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -44,7 +46,7 @@ export function Modal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t('close')}
             className="rounded-md p-1 text-slate-400 transition hover:bg-slate-800 hover:text-slate-200"
           >
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" aria-hidden>
