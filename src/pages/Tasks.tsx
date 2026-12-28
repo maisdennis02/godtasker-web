@@ -7,12 +7,14 @@ import { useAuth } from '../auth/AuthContext'
 import { useAppLocale } from '../i18n/app'
 import type { AppKey } from '../i18n/app'
 import { Button, DetailRow, Field, Input, Textarea } from '../components/ui'
+import { ApprovalActions } from '../components/ApprovalActions'
 import { Modal } from '../components/Modal'
 import { DateTimePicker } from '../components/DateTimePicker'
 import { formatDate, localToISO, nowLocalInputValue, toLocalInput } from '../lib/format'
 import type { SubTask, Task, User } from '../types'
 
 type Tab = 'sent' | 'received'
+type Action = 'start' | 'done' | 'approve' | 'reopen'
 
 // Progress over a task's subtask checklist. No subtasks => allDone (nothing gates
 // completion), mirroring the backend gate in TaskConfirmController.
@@ -152,10 +154,12 @@ function TaskCard({
   onEdit,
   onDelete,
   onToggleSubtask,
+  onApprove,
+  onSendBack,
   pending,
   subtaskBusy,
   deleting,
-  doneError,
+  actionError,
   defaultOpen = false,
 }: {
   task: Task
@@ -165,10 +169,12 @@ function TaskCard({
   onEdit?: () => void
   onDelete?: () => void
   onToggleSubtask?: (index: number) => void
-  pending?: 'start' | 'done' | null
+  onApprove: () => void
+  onSendBack: (feedback: string) => void
+  pending?: Action | null
   subtaskBusy?: boolean
   deleting?: boolean
-  doneError?: string | null
+  actionError?: string | null
   defaultOpen?: boolean
 }) {
   // On the "sent" tab the relevant peer is the assignee; on "received", the requester.
@@ -178,10 +184,12 @@ function TaskCard({
       : peerLabel(task.requester, task.requester_email)
   const due = dueState(task)
   const inProgress = !!task.initiated_at && !task.end_date && !task.canceled_at
-  const notStarted = !task.initiated_at && !task.end_date && !task.canceled_at
   const showActions = tab === 'received'
   // Finished by the assignee, waiting for the requester's OK.
   const awaiting = !!task.approval_requested_at && !task.end_date && !task.canceled_at
+  // A task can be finished without "Start"; once awaiting it can't be edited or deleted.
+  const notStarted =
+    !task.initiated_at && !task.end_date && !task.canceled_at && !awaiting
   const stats = subtaskStats(task.sub_task_list)
   // The assignee ticks off subtasks on an open received task; the requester only watches.
   const editable = tab === 'received' && !awaiting && !task.end_date && !task.canceled_at
@@ -207,7 +215,7 @@ function TaskCard({
         <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-100">
           {task.name || `Task #${task.id}`}
         </span>
-        {inProgress && (
+        {(inProgress || awaiting) && (
           <span className="rounded bg-indigo-500/15 px-1.5 py-0.5 text-[11px] font-medium text-indigo-300">
             {t(awaiting ? 'tAwaiting' : 'inProgress')}
           </span>
@@ -270,7 +278,28 @@ function TaskCard({
 
           {awaiting && (
             <p className="mt-2 text-xs text-amber-200">
-              {tab === 'received' ? t('tAwaitingBody', { name: peer }) : t('tAwaiting')}
+              {t(tab === 'received' ? 'tAwaitingBody' : 'tDecide', { name: peer })}
+            </p>
+          )}
+
+          {awaiting && tab === 'sent' && (
+            <ApprovalActions
+              pending={pending === 'approve' || pending === 'reopen' ? pending : null}
+              onApprove={onApprove}
+              onSendBack={onSendBack}
+            />
+          )}
+
+          {editable && task.reopen_feedback && (
+            <div className="mt-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-200">
+              <p className="font-medium">{t('tSentBack', { name: peer })}</p>
+              <p className="mt-0.5 whitespace-pre-wrap break-words">{task.reopen_feedback}</p>
+            </div>
+          )}
+
+          {actionError && (
+            <p role="alert" className="mt-1.5 text-xs text-rose-400">
+              {actionError}
             </p>
           )}
 
@@ -320,11 +349,6 @@ function TaskCard({
               {!stats.allDone && (
                 <p className="mt-1.5 text-[11px] text-slate-500">
                   {stats.done}/{stats.total} · {t('tGate')}
-                </p>
-              )}
-              {doneError && (
-                <p role="alert" className="mt-1.5 text-xs text-rose-400">
-                  {doneError}
                 </p>
               )}
             </>
@@ -507,11 +531,11 @@ export function Tasks() {
   const [formOpen, setFormOpen] = useState(false)
 
   // Per-task action state so only the clicked card shows a spinner.
-  const [pending, setPending] = useState<{ id: number; action: 'start' | 'done' } | null>(
+  const [pending, setPending] = useState<{ id: number; action: Action } | null>(
     null
   )
-  // Server-side reason a confirm was rejected (e.g. subtasks still open), per task.
-  const [doneError, setDoneError] = useState<{ id: number; message: string } | null>(
+  // Why the last action failed, per task.
+  const [actionError, setActionError] = useState<{ id: number; message: string } | null>(
     null
   )
   // Which task currently has a subtask toggle in flight.
@@ -537,7 +561,7 @@ export function Tasks() {
   const doneTask = useMutation({
     mutationFn: async ({ task, photo }: { task: Task; photo?: File }) => {
       setPending({ id: task.id, action: 'done' })
-      setDoneError(null)
+      setActionError(null)
       const signature_id = photo ? await uploadProofPhoto(photo) : undefined
       await api.put(`/tasks/confirm/${task.id}`, {
         signature_id,
@@ -550,8 +574,25 @@ export function Tasks() {
       qc.invalidateQueries({ queryKey: ['dashboard'] })
     },
     onError: (_err, { task, photo }) =>
-      setDoneError({ id: task.id, message: t(photo ? 'tPhotoError' : 'tDoneError') }),
+      setActionError({ id: task.id, message: t(photo ? 'tPhotoError' : 'tDoneError') }),
     onSettled: () => setPending(null),
+  })
+
+  // Approve a finished task, or send it back with feedback. The list reloads on
+  // failure too: the task may already have been answered in the app.
+  const decideTask = useMutation({
+    mutationFn: async ({ task, feedback }: { task: Task; feedback?: string }) => {
+      setPending({ id: task.id, action: feedback ? 'reopen' : 'approve' })
+      setActionError(null)
+      if (feedback) await api.put(`/tasks/${task.id}/reopen`, { feedback })
+      else await api.put(`/tasks/${task.id}/approve`)
+    },
+    onError: (_err, { task }) => setActionError({ id: task.id, message: t('actionError') }),
+    onSettled: () => {
+      setPending(null)
+      qc.invalidateQueries({ queryKey: ['tasks'] })
+      qc.invalidateQueries({ queryKey: ['dashboard'] })
+    },
   })
 
   // Toggle one subtask's complete flag. Optimistically flips the cached task, then
@@ -752,11 +793,13 @@ export function Tasks() {
               onDone={photo => doneTask.mutate({ task, photo })}
               onEdit={tab === 'sent' ? () => startEdit(task) : undefined}
               onDelete={tab === 'sent' ? () => deleteTask.mutate(task) : undefined}
+              onApprove={() => decideTask.mutate({ task })}
+              onSendBack={feedback => decideTask.mutate({ task, feedback })}
               onToggleSubtask={index => toggleSubtask.mutate({ task, index })}
               pending={pending?.id === task.id ? pending.action : null}
               subtaskBusy={togglingId === task.id}
               deleting={deletingId === task.id}
-              doneError={doneError?.id === task.id ? doneError.message : null}
+              actionError={actionError?.id === task.id ? actionError.message : null}
             />
           ))}
         </div>

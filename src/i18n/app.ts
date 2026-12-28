@@ -289,6 +289,16 @@ const en = {
   tAwaiting: 'Awaiting approval',
   tAwaitingBody: 'Finished and sent. Now {name} has to approve it.',
   tProof: 'Photo sent as proof',
+
+  // the requester's answer to a finished task
+  tDecide: '{name} finished it. Approve or send it back?',
+  tApprove: 'Approve',
+  tApproving: 'Approving…',
+  tSendBack: 'Send back',
+  tSendingBack: 'Sending back…',
+  tFeedbackLabel: 'What needs to change?',
+  tFeedbackHint: 'If the task needs a photo, a new one will have to be sent.',
+  tSentBack: '{name} sent it back:',
 }
 
 const pt: Record<keyof typeof en, string> = {
@@ -569,6 +579,16 @@ const pt: Record<keyof typeof en, string> = {
   tAwaiting: 'Aguardando aprovação',
   tAwaitingBody: 'Concluída e enviada. Agora falta {name} aprovar.',
   tProof: 'Foto enviada como comprovação',
+
+  // the requester's answer to a finished task
+  tDecide: '{name} concluiu. Quer aprovar ou devolver?',
+  tApprove: 'Aprovar',
+  tApproving: 'Aprovando…',
+  tSendBack: 'Devolver',
+  tSendingBack: 'Devolvendo…',
+  tFeedbackLabel: 'O que precisa mudar?',
+  tFeedbackHint: 'Se a tarefa exige foto, será preciso enviar uma nova.',
+  tSentBack: '{name} devolveu a tarefa:',
 }
 
 export type AppKey = keyof typeof en
