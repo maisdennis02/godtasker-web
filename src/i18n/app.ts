@@ -299,6 +299,12 @@ const en = {
   tFeedbackLabel: 'What needs to change?',
   tFeedbackHint: 'If the task needs a photo, a new one will have to be sent.',
   tSentBack: '{name} sent it back:',
+
+  // options when sending a task
+  tNeedPhoto: 'Require a photo',
+  tNeedPhotoHint: 'The person has to attach a photo to finish the task.',
+  tNeedApproval: 'Require my approval',
+  tNeedApprovalHint: 'The task is only finished after you approve it. You can also send it back.',
 }
 
 const pt: Record<keyof typeof en, string> = {
@@ -589,6 +595,12 @@ const pt: Record<keyof typeof en, string> = {
   tFeedbackLabel: 'O que precisa mudar?',
   tFeedbackHint: 'Se a tarefa exige foto, será preciso enviar uma nova.',
   tSentBack: '{name} devolveu a tarefa:',
+
+  // options when sending a task
+  tNeedPhoto: 'Exigir foto',
+  tNeedPhotoHint: 'A pessoa precisa anexar uma foto para concluir a tarefa.',
+  tNeedApproval: 'Exigir minha aprovação',
+  tNeedApprovalHint: 'A tarefa só é concluída depois que você aprovar. Você também pode devolver.',
 }
 
 export type AppKey = keyof typeof en

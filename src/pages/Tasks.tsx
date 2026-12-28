@@ -66,6 +66,34 @@ function SubtaskList({
   )
 }
 
+// A yes/no option of the task form, with a line saying what it does.
+function Option({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string
+  hint: string
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-200">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={e => onChange(e.target.checked)}
+        className="mt-0.5 h-4 w-4 shrink-0 accent-indigo-500"
+      />
+      <span>
+        {label}
+        <span className="block text-[11px] text-slate-500">{hint}</span>
+      </span>
+    </label>
+  )
+}
+
 function peerLabel(u?: User, email?: string): string {
   if (u) {
     const full = [u.first_name, u.last_name].filter(Boolean).join(' ').trim()
@@ -525,6 +553,8 @@ export function Tasks() {
   const [startDate, setStartDate] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [subtasks, setSubtasks] = useState<string[]>([])
+  const [needPhoto, setNeedPhoto] = useState(false)
+  const [needApproval, setNeedApproval] = useState(false)
   // When set, the form edits this already-sent (not yet accepted) task instead of
   // creating a new one. The "Send a task" modal doubles as the edit form.
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -662,18 +692,15 @@ export function Tasks() {
               order: i,
             }))
           : undefined,
+        confirm_photo: needPhoto,
+        approval_required: needApproval,
         start_date: localToISO(startDate),
         due_date: localToISO(dueDate),
       })
       return res.data
     },
     onSuccess: () => {
-      setName('')
-      setDescription('')
-      setSubtasks([])
-      setAssigneeQuery('')
-      setAssigneeEmail('')
-      setFormOpen(false)
+      closeForm()
       qc.invalidateQueries({ queryKey: ['tasks'] })
     },
   })
@@ -688,6 +715,8 @@ export function Tasks() {
     setAssigneeEmail('')
     setStartDate('')
     setDueDate('')
+    setNeedPhoto(false)
+    setNeedApproval(false)
   }
 
   function closeForm() {
@@ -710,6 +739,8 @@ export function Tasks() {
           complete: false,
           order: i,
         })),
+        confirm_photo: needPhoto,
+        approval_required: needApproval,
         start_date: localToISO(startDate),
         due_date: localToISO(dueDate),
       })
@@ -732,6 +763,8 @@ export function Tasks() {
     setAssigneeEmail(task.assignee_email ?? '')
     setStartDate(task.start_date ? toLocalInput(new Date(task.start_date)) : '')
     setDueDate(task.due_date ? toLocalInput(new Date(task.due_date)) : '')
+    setNeedPhoto(!!task.confirm_photo)
+    setNeedApproval(!!task.approval_required)
     createTask.reset()
     updateTask.reset()
     setFormOpen(true)
@@ -908,6 +941,18 @@ export function Tasks() {
               placeholder={t('tPickDue')}
             />
           </Field>
+          <Option
+            label={t('tNeedPhoto')}
+            hint={t('tNeedPhotoHint')}
+            checked={needPhoto}
+            onChange={setNeedPhoto}
+          />
+          <Option
+            label={t('tNeedApproval')}
+            hint={t('tNeedApprovalHint')}
+            checked={needApproval}
+            onChange={setNeedApproval}
+          />
           {editingId ? (
             <Button
               onClick={() => updateTask.mutate()}
