@@ -43,6 +43,7 @@ export interface Task {
   confirm_photo?: boolean
   location_required?: boolean | null
   approval_requested_at?: string | null
+  reopen_feedback?: string | null
   signature?: FileRef | null
   name?: string
   description?: string
