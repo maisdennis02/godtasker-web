@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, DetailRow } from './ui'
 import { useAppLocale } from '../i18n/app'
+import { formatPrice } from '../lib/format'
 import type { Offering } from '../types'
 
 // The full set of offering fields, shown when a card is expanded.
@@ -17,7 +18,7 @@ function OfferingDetails({ offering }: { offering: Offering }) {
     <div className="space-y-1 border-t border-slate-800 pt-2 text-xs">
       <DetailRow
         label={t('tPrice')}
-        value={offering.price != null ? `$${offering.price}` : null}
+        value={offering.price != null ? formatPrice(offering.price) : null}
       />
       <DetailRow
         label={t('oDuration')}
@@ -106,7 +107,7 @@ export function OfferingCard({
           <div className="flex shrink-0 items-center gap-1.5">
             {offering.price != null && (
               <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs font-medium text-emerald-300">
-                ${offering.price}
+                {formatPrice(offering.price)}
               </span>
             )}
             <span
