@@ -52,3 +52,11 @@ export function parseLocalInput(local: string): Date | null {
   const d = new Date(local)
   return Number.isNaN(d.getTime()) ? null : d
 }
+
+// "R$ 1.200" / "R$ 79,90". Prices are typed in reais and stored without a
+// currency, so they read as reais in every language.
+export function formatPrice(value: number): string {
+  const [whole, cents] = Number(value).toFixed(2).split('.')
+  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, '.')
+  return `R$ ${grouped}${cents === '00' ? '' : `,${cents}`}`
+}

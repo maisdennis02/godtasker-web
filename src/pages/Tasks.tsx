@@ -10,7 +10,7 @@ import { Button, DetailRow, Field, Input, Textarea } from '../components/ui'
 import { ApprovalActions } from '../components/ApprovalActions'
 import { Modal } from '../components/Modal'
 import { DateTimePicker } from '../components/DateTimePicker'
-import { formatDate, localToISO, nowLocalInputValue, toLocalInput } from '../lib/format'
+import { formatDate, formatPrice, localToISO, nowLocalInputValue, toLocalInput } from '../lib/format'
 import type { SubTask, Task, User } from '../types'
 
 type Tab = 'sent' | 'received'
@@ -168,7 +168,7 @@ function TaskDetails({ task }: { task: Task }) {
       />
       <DetailRow
         label={t('tPrice')}
-        value={task.price != null ? `$${task.price}` : null}
+        value={task.price != null ? formatPrice(task.price) : null}
       />
     </div>
   )
