@@ -8,6 +8,7 @@ import { MissionBoardForm } from '../components/MissionBoardForm'
 import { CopyButton } from '../components/MissionCopyButton'
 import { useMissionsLocale } from '../i18n/missions'
 import type { MT } from '../i18n/missions'
+import { count } from '../lib/count'
 import {
   MISSION_ICONS,
   MissionApiError,
@@ -75,6 +76,12 @@ export function MissionBoardPage() {
   const isOwner = !!board?.is_owner
   const gone = error instanceof MissionApiError && error.status === 404
 
+  // Once per opening, only for whoever received the link.
+  const openedByRecipient = !!board && !isOwner
+  useEffect(() => {
+    if (openedByRecipient) count('mission_opened')
+  }, [openedByRecipient])
+
   // An expired or deleted board leaves the creator's saved list.
   useEffect(() => {
     if (gone) forgetOwnedBoard(token)
@@ -102,10 +109,12 @@ export function MissionBoardPage() {
       setNote('')
       if (vars.done && !isOwner) {
         const mission = updated.missions.find(m => m.id === vars.id)
+        const allDone = updated.done_count === updated.missions.length
+        if (allDone) count('mission_completed')
         if (mission) {
           setCelebration({
             mission,
-            allDone: updated.done_count === updated.missions.length,
+            allDone,
             board: updated,
           })
         }

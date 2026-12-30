@@ -14,7 +14,7 @@ import type { Locale } from '../i18n/landing'
 // operate as a registered entity. This is a plain-language template, not legal
 // advice — have it reviewed if you handle EU/BR users at scale.
 const CONTACT_EMAIL = 'support@lalatask.com'
-const LAST_UPDATED = '2026-12-27'
+const LAST_UPDATED = '2026-12-30'
 
 type Section = { h: string; p: string[] }
 type Copy = {
@@ -49,6 +49,7 @@ const CONTENT: Record<Locale, Copy> = {
         h: '2. Information created through use',
         p: [
           'Where you found us: when you create an account on the website, we store the name of the site that sent you (or a campaign tag in the link), the first page you opened and your language. If you choose to answer "How did you hear about LalaTask?", we store your answer too. We use this only to understand how people find LalaTask.',
+          'Website totals: on our public pages we count visits, a few button clicks and missions created, opened and completed, by day, page and the site or link tag the visit came from. Only the sums are stored: no cookie, no identifier, no IP address and nothing that points to a person. We do not count people who are signed in.',
           'Social graph: who you follow, and the users you block or report.',
           'Device push token: if you enable notifications, we store a Firebase Cloud Messaging token so we can send you task and chat alerts. You can turn notifications off at any time in your device settings.',
           'Device location (optional): the app asks for your precise location only while it is open, never in the background, and only if you allow it. It is used to place the pin when you tap "Use my location", to show how far you are from a task’s place (calculated on your device), and — when a task requires being at the place — to check your position at the moment you complete it. For that check your position is sent to our server, compared with the task’s place, and discarded; we do not store it or keep a location history.',
@@ -142,6 +143,7 @@ const CONTENT: Record<Locale, Copy> = {
         h: '2. Informações geradas pelo uso',
         p: [
           'Como você nos encontrou: quando você cria uma conta pelo site, guardamos o nome do site que trouxe você (ou a etiqueta de campanha do link), a primeira página que você abriu e o seu idioma. Se você quiser responder "Como você conheceu o LalaTask?", guardamos também a resposta. Usamos isso só para entender como as pessoas encontram o LalaTask.',
+          'Totais do site: nas nossas páginas públicas contamos visitas, alguns cliques em botões e missões criadas, abertas e concluídas, por dia, página e site (ou etiqueta do link) de onde veio a visita. Guardamos só as somas: sem cookie, sem identificador, sem endereço IP e nada que aponte para uma pessoa. Não contamos quem está com a conta aberta.',
           'Rede social: quem você segue e os usuários que você bloqueia ou denuncia.',
           'Token de notificação do dispositivo: se você ativar as notificações, guardamos um token do Firebase Cloud Messaging para enviar avisos de tarefas e mensagens. Você pode desativar as notificações a qualquer momento nas configurações do dispositivo.',
           'Localização do dispositivo (opcional): o app pede sua localização precisa apenas enquanto está aberto, nunca em segundo plano, e somente se você permitir. Ela é usada para posicionar o pino quando você toca em "Usar minha localização", para mostrar a que distância você está do local de uma tarefa (calculado no seu aparelho) e — quando a tarefa exige estar no local — para conferir sua posição no momento em que você a conclui. Nessa conferência sua posição é enviada ao nosso servidor, comparada com o local da tarefa e descartada; não a armazenamos nem mantemos histórico de localização.',

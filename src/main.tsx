@@ -5,8 +5,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './auth/AuthContext'
+import { getToken } from './lib/api'
+import { startCounting } from './lib/count'
 
 const queryClient = new QueryClient()
+
+startCounting(!!getToken())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
