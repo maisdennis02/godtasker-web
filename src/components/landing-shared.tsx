@@ -65,6 +65,7 @@ export function GetApp({ t }: { t: T }) {
           <p className="mt-2 grow text-sm leading-relaxed text-slate-400">{t('appAndroidBody')}</p>
           <a
             href={APP_LINKS.install}
+            data-count="click_app"
             target="_blank"
             rel="noreferrer"
             className={`${button} bg-indigo-600 text-white shadow-md shadow-indigo-950/50 hover:bg-indigo-500`}
@@ -77,6 +78,7 @@ export function GetApp({ t }: { t: T }) {
           <p className="mt-2 grow text-sm leading-relaxed text-slate-400">{t('appWebBody')}</p>
           <Link
             to="/login?mode=register"
+            data-count="click_signup"
             className={`${button} border border-indigo-500/40 text-indigo-300 hover:border-indigo-400 hover:bg-indigo-500/10 hover:text-white`}
           >
             {t('appWebCta')}

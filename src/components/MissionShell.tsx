@@ -94,6 +94,7 @@ export function MissionShell({
               {!ios && (
                 <a
                   href={APP_LINKS.install}
+                  data-count="click_app"
                   target="_blank"
                   rel="noreferrer"
                   className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-950/50 hover:bg-indigo-500"
@@ -104,6 +105,7 @@ export function MissionShell({
               {!android && (
                 <Link
                   to="/login?mode=register"
+                  data-count="click_signup"
                   className={
                     ios
                       ? 'rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-950/50 hover:bg-indigo-500'
@@ -116,6 +118,7 @@ export function MissionShell({
               {showCreateCta && (
                 <Link
                   to="/missao"
+                  data-count="click_mission"
                   className="rounded-lg border border-indigo-500/40 px-4 py-2 text-sm font-semibold text-indigo-200 hover:border-indigo-400 hover:bg-indigo-500/10"
                 >
                   {t('ctaCreate')}

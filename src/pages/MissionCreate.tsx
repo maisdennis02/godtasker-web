@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { MissionShell } from '../components/MissionShell'
 import { MissionBoardForm } from '../components/MissionBoardForm'
 import { useMissionsLocale } from '../i18n/missions'
+import { count } from '../lib/count'
 import {
   boardUrl,
   listOwnedBoards,
@@ -98,6 +99,7 @@ export function MissionCreate() {
               pendingLabel={t('creating')}
               onSubmit={async input => {
                 const res = await missionsApi.create(input)
+                count('mission_created')
                 saveOwnedBoard({
                   token: res.board.token,
                   ownerToken: res.owner_token,

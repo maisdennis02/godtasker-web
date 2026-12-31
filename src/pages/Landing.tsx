@@ -528,6 +528,7 @@ export function Landing() {
                 </a>
                 <Link
                   to="/login?mode=register"
+                  data-count="click_signup"
                   className="group text-sm font-medium text-indigo-400 transition-colors hover:text-indigo-300"
                 >
                   {t('heroSecondary')}{' '}

@@ -201,6 +201,7 @@ export function Login() {
             <button
               type="button"
               className={link}
+              data-count={mode === 'login' ? 'click_signup' : undefined}
               onClick={() => go(mode === 'login' ? 'register' : 'login')}
             >
               {t(mode === 'login' ? 'toRegister' : 'toLogin')}
